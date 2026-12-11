@@ -53,10 +53,10 @@ function M.assert_no_band_collision(seed_count, offsets)
 
   error(
     string.format(
-      "TOBIRA_DIFFERENTIAL_SEEDS=%d is unsafe for this file's seed-offset bands {%s} "
+      "SCORER_DIFFERENTIAL_SEEDS=%d is unsafe for this file's seed-offset bands {%s} "
         .. "(smallest gap between bands is %d) - at this scale, one band's seed range would "
         .. "overlap the next band's, silently re-running the same seeds instead of covering "
-        .. 'new ones. Lower TOBIRA_DIFFERENTIAL_SEEDS or widen the offsets (issue #346).',
+        .. 'new ones. Lower SCORER_DIFFERENTIAL_SEEDS or widen the offsets (issue #346).',
       seed_count,
       table.concat(offset_parts, ', '),
       gap

@@ -46,8 +46,8 @@ require('tests.isolate_data')
 local this_dir = debug.getinfo(1, 'S').source:match('@(.*/)') or './'
 package.path = this_dir .. '?.lua;' .. package.path
 
-local graph = require('tobira.core.graph')
-local commands = require('tobira.commands')
+local graph = require('scorer.core.graph')
+local commands = require('scorer.commands')
 local fixture = require('fixture')
 
 -- A handful of different seeds, all exercised by the smoke-test describe

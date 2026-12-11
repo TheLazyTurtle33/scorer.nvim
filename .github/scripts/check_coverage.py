@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Enforce 100% luacov coverage on all tobira/ modules."""
+"""Enforce 100% luacov coverage on all scorer/ modules."""
 
 import re
 import sys
 from pathlib import Path
 from typing import Iterable, Optional, Set
 
-_ENTRY_PATTERN = re.compile(r'(tobira/[\w/]+\.lua)\s+(\d+)\s+(\d+)\s+([\d.]+)%')
+_ENTRY_PATTERN = re.compile(r'(scorer/[\w/]+\.lua)\s+(\d+)\s+(\d+)\s+([\d.]+)%')
 
 
 def parse_report(lines: Iterable[str]) -> list[tuple[str, int, float]]:
-    """Return [(path, missed_lines, pct), ...] for every tobira/ entry."""
+    """Return [(path, missed_lines, pct), ...] for every scorer/ entry."""
     results = []
     for line in lines:
         m = _ENTRY_PATTERN.search(line)
@@ -20,14 +20,14 @@ def parse_report(lines: Iterable[str]) -> list[tuple[str, int, float]]:
 
 
 def find_lua_files(base_dir: Path) -> Set[str]:
-    """Return {'tobira/...', ...} for every *.lua file under base_dir (lua/tobira).
+    """Return {'scorer/...', ...} for every *.lua file under base_dir (lua/scorer).
 
     This is the ground truth of what actually exists on disk, independent of
     whether luacov ever loaded/executed the file. A file that is never
     require()'d by any test never gets a report entry at all — comparing the
     report against this list is how we catch that silent gap.
     """
-    return {f'tobira/{p.relative_to(base_dir).as_posix()}' for p in base_dir.rglob('*.lua')}
+    return {f'scorer/{p.relative_to(base_dir).as_posix()}' for p in base_dir.rglob('*.lua')}
 
 
 def check(
@@ -42,7 +42,7 @@ def check(
     rather than being silently ignored.
     """
     if not entries:
-        print('ERROR: No tobira/ entries found — check .luacov include patterns')
+        print('ERROR: No scorer/ entries found — check .luacov include patterns')
         return False
 
     passed = True
@@ -76,7 +76,7 @@ def main() -> None:
         sys.exit(1)
 
     repo_root = Path(__file__).resolve().parent.parent.parent
-    all_files = find_lua_files(repo_root / 'lua' / 'tobira')
+    all_files = find_lua_files(repo_root / 'lua' / 'scorer')
 
     sys.exit(0 if check(entries, all_files) else 1)
 

@@ -51,7 +51,7 @@ def format_report(old_ver: str, new_ver: str, added: Commands, removed: Commands
 
     out: list[str] = []
     out.append(f'Neovim `{old_ver}` → `{new_ver}` で `runtime/doc/index.txt` に変更がありました。')
-    out.append('`lua/tobira/commands.lua` への追加・修正が必要なコマンドがあれば対応してください。')
+    out.append('`lua/scorer/commands.lua` への追加・修正が必要なコマンドがあれば対応してください。')
     out.append('')
 
     if added:

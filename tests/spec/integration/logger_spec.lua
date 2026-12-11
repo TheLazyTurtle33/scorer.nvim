@@ -1,11 +1,11 @@
 require('tests.isolate_data')
 
-local logger = require('tobira.core.logger')
+local logger = require('scorer.core.logger')
 
 -- Test-local disk cleanup. Production `logger.reset()` deliberately does no
 -- I/O (per CLAUDE.md); specs that also need a clean usage.json on disk call
 -- this helper directly.
-local _data_file = vim.fn.stdpath('data') .. '/tobira/usage.json'
+local _data_file = vim.fn.stdpath('data') .. '/scorer/usage.json'
 local function wipe_disk()
   pcall(os.remove, _data_file)
 end
@@ -68,7 +68,7 @@ describe('when the user adopts a suggested command', function()
   end)
 
   it('immediately makes it detectable as adopted via sessions', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     logger.mark_shown(';')
     logger.mark_adopted(';')
     -- mark_adopted flushes a strong session count so is_adopted is true immediately
@@ -434,7 +434,7 @@ describe('when a heavily-used command goes quiet for many session closes (#307)'
   end)
 
   it('stays flagged is_forgotten() == true well past the point the old fix would have reverted it', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     local usage = logger.get_all()
     -- Same shape as #307's own repro: heavy historical use, already tapering
     -- off in the last two sessions.
@@ -1850,13 +1850,13 @@ describe('Ex command tracking (#57)', function()
   end)
 end)
 
--- ── Ex command tracking excludes tobira's own commands ───────────────────────
--- Regression coverage for a QA-found bug: running tobira's own UI commands
--- got tracked as Ex-command usage themselves — e.g. :TobiraReset once made
--- "ex:tobirastats" show up as a top command in :TobiraStats. See
+-- ── Ex command tracking excludes scorer's own commands ───────────────────────
+-- Regression coverage for a QA-found bug: running scorer's own UI commands
+-- got tracked as Ex-command usage themselves — e.g. :ScorerReset once made
+-- "ex:scorerstats" show up as a top command in :ScorerStats. See
 -- docs/adr/0015-ex-command-verify-before-credit.md for the exclusion design.
 
-describe("Ex command tracking excludes tobira's own commands", function()
+describe("Ex command tracking excludes scorer's own commands", function()
   local esc = vim.api.nvim_replace_termcodes('<Esc>', true, true, true)
   local cr = vim.api.nvim_replace_termcodes('<CR>', true, true, true)
 
@@ -1885,38 +1885,38 @@ describe("Ex command tracking excludes tobira's own commands", function()
     end
   end
 
-  it('does not track :TobiraStats as Ex-command usage', function()
-    pcall(vim.fn.feedkeys, ':TobiraStats' .. cr, 'xt')
+  it('does not track :ScorerStats as Ex-command usage', function()
+    pcall(vim.fn.feedkeys, ':ScorerStats' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     assert_no_ex_key_tracked()
   end)
 
-  it('does not track :TobiraGuide as Ex-command usage', function()
-    pcall(vim.fn.feedkeys, ':TobiraGuide' .. cr, 'xt')
+  it('does not track :ScorerGuide as Ex-command usage', function()
+    pcall(vim.fn.feedkeys, ':ScorerGuide' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     assert_no_ex_key_tracked()
   end)
 
-  it('does not track :TobiraReset as Ex-command usage', function()
-    pcall(vim.fn.feedkeys, ':TobiraReset' .. cr, 'xt')
+  it('does not track :ScorerReset as Ex-command usage', function()
+    pcall(vim.fn.feedkeys, ':ScorerReset' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     assert_no_ex_key_tracked()
   end)
 
-  it('does not track :Tobira as Ex-command usage', function()
-    pcall(vim.fn.feedkeys, ':Tobira' .. cr, 'xt')
+  it('does not track :Scorer as Ex-command usage', function()
+    pcall(vim.fn.feedkeys, ':Scorer' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     assert_no_ex_key_tracked()
   end)
 
-  it('does not track :TobiraProgress as Ex-command usage', function()
-    pcall(vim.fn.feedkeys, ':TobiraProgress' .. cr, 'xt')
+  it('does not track :ScorerProgress as Ex-command usage', function()
+    pcall(vim.fn.feedkeys, ':ScorerProgress' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     assert_no_ex_key_tracked()
   end)
 
   it('still tracks an ordinary Ex command that merely starts with an unrelated word', function()
-    -- Over-broad exclusion guard: only tobira's own prefix should be
+    -- Over-broad exclusion guard: only scorer's own prefix should be
     -- excluded, not every Ex command in general.
     pcall(vim.fn.feedkeys, ':%s/foo/bar/g' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
@@ -2137,13 +2137,13 @@ describe(':e/:b file ping-pong detection (#114)', function()
     -- Credit is deferred (see
     -- docs/adr/0015-ex-command-verify-before-credit.md), so each command
     -- needs a short vim.wait() before the next one starts.
-    pcall(vim.fn.feedkeys, ':e tobira_pingpong_a.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':e scorer_pingpong_a.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
-    pcall(vim.fn.feedkeys, ':e tobira_pingpong_b.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':e scorer_pingpong_b.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
-    pcall(vim.fn.feedkeys, ':e tobira_pingpong_a.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':e scorer_pingpong_a.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
 
@@ -2163,13 +2163,13 @@ describe(':e/:b file ping-pong detection (#114)', function()
       table.insert(fired, { pattern = pattern, cmd = cmd })
     end
 
-    pcall(vim.fn.feedkeys, ':e tobira_pingpong_c.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':e scorer_pingpong_c.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
-    pcall(vim.fn.feedkeys, ':e tobira_pingpong_d.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':e scorer_pingpong_d.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
-    pcall(vim.fn.feedkeys, ':b tobira_pingpong_c.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':b scorer_pingpong_c.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
 
@@ -2190,12 +2190,12 @@ describe(':e/:b file ping-pong detection (#114)', function()
     end
 
     local files = {
-      'tobira_pingpong_e.txt',
-      'tobira_pingpong_f.txt',
-      'tobira_pingpong_g.txt',
-      'tobira_pingpong_e.txt',
-      'tobira_pingpong_f.txt',
-      'tobira_pingpong_g.txt',
+      'scorer_pingpong_e.txt',
+      'scorer_pingpong_f.txt',
+      'scorer_pingpong_g.txt',
+      'scorer_pingpong_e.txt',
+      'scorer_pingpong_f.txt',
+      'scorer_pingpong_g.txt',
     }
     for _, name in ipairs(files) do
       pcall(vim.fn.feedkeys, ':e ' .. name .. cr, 'xt')
@@ -2213,10 +2213,10 @@ describe(':e/:b file ping-pong detection (#114)', function()
     -- docs/adr/0015-ex-command-verify-before-credit.md) must settle before
     -- logger.reset() reassigns pingpong_seq, or these callbacks would run
     -- against the fresh post-reset seq instead of the one they belong to.
-    pcall(vim.fn.feedkeys, ':e tobira_pingpong_h.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':e scorer_pingpong_h.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
-    pcall(vim.fn.feedkeys, ':e tobira_pingpong_i.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':e scorer_pingpong_i.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
 
@@ -2230,7 +2230,7 @@ describe(':e/:b file ping-pong detection (#114)', function()
     -- Without the reset, this would be the 3rd distinct-file switch relative
     -- to the two :e calls above and would fire; after reset it must be
     -- treated as only the 2nd switch ever, in a fresh history.
-    pcall(vim.fn.feedkeys, ':e tobira_pingpong_h.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':e scorer_pingpong_h.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
 
@@ -2251,7 +2251,7 @@ describe(':e/:b file ping-pong detection (#114)', function()
     end
 
     -- 1) :e alpha.txt -- a real, successful switch.
-    pcall(vim.fn.feedkeys, ':e tobira_pingpong_reject_alpha.txt' .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':e scorer_pingpong_reject_alpha.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
 
@@ -2261,19 +2261,19 @@ describe(':e/:b file ping-pong detection (#114)', function()
 
     -- 3) :b gamma.txt -- gamma.txt was never opened, so Neovim rejects this
     --    with E94 ("No matching buffer"). The current buffer stays alpha.txt.
-    local ok_b = pcall(vim.fn.feedkeys, ':b tobira_pingpong_reject_gamma.txt' .. cr, 'xt')
+    local ok_b = pcall(vim.fn.feedkeys, ':b scorer_pingpong_reject_gamma.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
     assert.is_false(ok_b, 'expected :b on a never-opened name to raise E94')
-    assert.equals('tobira_pingpong_reject_alpha.txt', vim.fn.bufname('%'))
+    assert.equals('scorer_pingpong_reject_alpha.txt', vim.fn.bufname('%'))
 
     -- 4) :e alpha.txt again, still dirty and without ! -- Neovim rejects this
     --    with E37 ("No write since last change"). The buffer never reloads.
-    local ok_e = pcall(vim.fn.feedkeys, ':e tobira_pingpong_reject_alpha.txt' .. cr, 'xt')
+    local ok_e = pcall(vim.fn.feedkeys, ':e scorer_pingpong_reject_alpha.txt' .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
     vim.wait(20)
     assert.is_false(ok_e, 'expected :e on a dirty buffer without ! to raise E37')
-    assert.equals('tobira_pingpong_reject_alpha.txt', vim.fn.bufname('%'))
+    assert.equals('scorer_pingpong_reject_alpha.txt', vim.fn.bufname('%'))
 
     -- Only one real switch ever happened (step 1). Textually this looks like
     -- alpha -> gamma -> alpha, but no bounce actually occurred, so
@@ -2312,7 +2312,7 @@ describe('tabnew one-file-per-tab habit detection (#113)', function()
   end)
 
   local function tabnew(name)
-    pcall(vim.fn.feedkeys, ':tabnew tobira_test_' .. name .. cr, 'xt')
+    pcall(vim.fn.feedkeys, ':tabnew scorer_test_' .. name .. cr, 'xt')
     vim.api.nvim_feedkeys('', 'x', false)
   end
 
@@ -2487,11 +2487,11 @@ describe('Verbatim Ex-command retype detection (#241)', function()
       fired_pattern = pattern
     end
 
-    run('e tobira_recall_a.txt')
+    run('e scorer_recall_a.txt')
     vim.wait(20)
-    run('e tobira_recall_b.txt')
+    run('e scorer_recall_b.txt')
     vim.wait(20)
-    run('e tobira_recall_a.txt')
+    run('e scorer_recall_a.txt')
     vim.wait(20)
 
     assert.are_not.equal(
@@ -2508,22 +2508,22 @@ describe('Verbatim Ex-command retype detection (#241)', function()
       fired_pattern = pattern
     end
 
-    run('tabnew tobira_recall_1.txt')
-    run('tabnew tobira_recall_2.txt')
-    run('tabnew tobira_recall_3.txt')
+    run('tabnew scorer_recall_1.txt')
+    run('tabnew scorer_recall_2.txt')
+    run('tabnew scorer_recall_3.txt')
 
     assert.are_not.equal('cmdline_history_recall', fired_pattern)
     vim.cmd('silent! tabonly!')
   end)
 
-  it("does not track tobira's own UI commands (e.g. :TobiraStats retyped twice)", function()
+  it("does not track scorer's own UI commands (e.g. :ScorerStats retyped twice)", function()
     local fired = false
     logger.on_pattern = function()
       fired = true
     end
 
-    run('TobiraStats')
-    run('TobiraStats')
+    run('ScorerStats')
+    run('ScorerStats')
 
     assert.is_false(fired)
   end)
@@ -2643,7 +2643,7 @@ describe('when save is called explicitly', function()
 
   it('leaves no .tmp file after writing (atomic write)', function()
     logger.mark_shown('f')
-    local tmp = vim.fn.stdpath('data') .. '/tobira/usage.json.tmp'
+    local tmp = vim.fn.stdpath('data') .. '/scorer/usage.json.tmp'
     local f = io.open(tmp, 'r')
     assert.is_nil(f, 'expected no lingering .tmp file after save()')
     if f then
@@ -2684,7 +2684,7 @@ describe('when write_file fails partway through save() (#308)', function()
   -- checking "what actually reached disk" never disturbs the in-memory state
   -- under test (unlike logger.load_from_disk(), which would replace it).
   local function read_disk_count(cmd)
-    local f = io.open(vim.fn.stdpath('data') .. '/tobira/usage.json', 'r')
+    local f = io.open(vim.fn.stdpath('data') .. '/scorer/usage.json', 'r')
     if not f then
       return nil
     end
@@ -2842,7 +2842,7 @@ describe('when write_file fails partway through save() (#308)', function()
   )
 end)
 
--- ── clear_disk (:TobiraReset) ─────────────────────────────────────────────────
+-- ── clear_disk (:ScorerReset) ─────────────────────────────────────────────────
 -- See docs/adr/0014-usage-json-concurrent-merge-and-migration.md for why
 -- clear_disk() bypasses save()'s merge-with-disk behavior.
 
@@ -2900,7 +2900,7 @@ describe('when a concurrent Neovim instance has written counts to disk', functio
     end
 
     -- Simulate a concurrent instance that wrote count=7 while this session ran.
-    local data_dir = vim.fn.stdpath('data') .. '/tobira'
+    local data_dir = vim.fn.stdpath('data') .. '/scorer'
     vim.fn.mkdir(data_dir, 'p')
     local f = io.open(data_dir .. '/usage.json', 'w')
     f:write(vim.json.encode({ e = { count = 7, sessions = {}, shown = 0, suppressed = false, pinned = false } }))
@@ -2914,7 +2914,7 @@ describe('when a concurrent Neovim instance has written counts to disk', functio
 
   it('preserves commands recorded only by the concurrent instance', function()
     -- This session never touches 'w'. Concurrent instance recorded count=5 for 'w'.
-    local data_dir = vim.fn.stdpath('data') .. '/tobira'
+    local data_dir = vim.fn.stdpath('data') .. '/scorer'
     vim.fn.mkdir(data_dir, 'p')
     local f = io.open(data_dir .. '/usage.json', 'w')
     f:write(vim.json.encode({ w = { count = 5, sessions = {}, shown = 0, suppressed = false, pinned = false } }))
@@ -2942,7 +2942,7 @@ describe('when a concurrent Neovim instance has suppressed a command', function(
   it("is not lost when this instance's mark_shown saves afterward", function()
     -- This instance never touches ';' at all — a second, concurrent instance
     -- suppressed it and wrote that directly to disk.
-    local data_dir = vim.fn.stdpath('data') .. '/tobira'
+    local data_dir = vim.fn.stdpath('data') .. '/scorer'
     vim.fn.mkdir(data_dir, 'p')
     local f = io.open(data_dir .. '/usage.json', 'w')
     f:write(vim.json.encode({
@@ -2962,7 +2962,7 @@ describe('when a concurrent Neovim instance has suppressed a command', function(
     logger.set_suppressed('f', true)
 
     -- A concurrent instance saves something unrelated in between.
-    local data_dir = vim.fn.stdpath('data') .. '/tobira'
+    local data_dir = vim.fn.stdpath('data') .. '/scorer'
     local disk_f = io.open(data_dir .. '/usage.json', 'r')
     local disk = vim.json.decode(disk_f:read('*a'))
     disk_f:close()
@@ -2996,7 +2996,7 @@ describe('when a concurrent Neovim instance has recorded its own session', funct
 
     -- A concurrent instance already closed its own session for 'e' and wrote
     -- that to disk before this instance's close_session runs.
-    local data_dir = vim.fn.stdpath('data') .. '/tobira'
+    local data_dir = vim.fn.stdpath('data') .. '/scorer'
     vim.fn.mkdir(data_dir, 'p')
     local f = io.open(data_dir .. '/usage.json', 'w')
     f:write(vim.json.encode({
@@ -3023,7 +3023,7 @@ describe('when a concurrent Neovim instance has recorded a higher peak_avg (#307
     logger.mark_shown('e')
 
     -- A concurrent instance already recorded a higher peak_avg for 'e'.
-    local data_dir = vim.fn.stdpath('data') .. '/tobira'
+    local data_dir = vim.fn.stdpath('data') .. '/scorer'
     vim.fn.mkdir(data_dir, 'p')
     local f = io.open(data_dir .. '/usage.json', 'w')
     f:write(vim.json.encode({
@@ -3057,7 +3057,7 @@ describe('when a concurrent Neovim instance has recorded a higher peak_avg (#307
       peak_avg = 9.0,
     }
 
-    local data_dir = vim.fn.stdpath('data') .. '/tobira'
+    local data_dir = vim.fn.stdpath('data') .. '/scorer'
     vim.fn.mkdir(data_dir, 'p')
     local f = io.open(data_dir .. '/usage.json', 'w')
     f:write(vim.json.encode({
@@ -3100,8 +3100,8 @@ describe('when locating the on-disk usage data directory and file (for :checkhea
     assert.equals(logger.data_dir() .. '/usage.json', logger.data_file())
   end)
 
-  it('data_dir ends with /tobira', function()
-    assert.is_not_nil(logger.data_dir():match('/tobira$'))
+  it('data_dir ends with /scorer', function()
+    assert.is_not_nil(logger.data_dir():match('/scorer$'))
   end)
 
   it('matches the path wipe_disk() operates on', function()
@@ -3114,7 +3114,7 @@ end)
 describe('when the usage file contains invalid JSON', function()
   it('loads without error and returns empty usage', function()
     logger.reset()
-    local data_dir = vim.fn.stdpath('data') .. '/tobira'
+    local data_dir = vim.fn.stdpath('data') .. '/scorer'
     vim.fn.mkdir(data_dir, 'p')
     local f = io.open(data_dir .. '/usage.json', 'w')
     f:write('not valid { json ][')
@@ -4150,7 +4150,7 @@ describe('when the user moves around in a buffer that is not being edited', func
 
   after_each(function()
     logger.on_pattern = nil
-    pcall(require('tobira.ui.progress').close)
+    pcall(require('scorer.ui.progress').close)
     if vim.api.nvim_win_is_valid(start_win) then
       vim.api.nvim_set_current_win(start_win)
     end
@@ -4165,8 +4165,8 @@ describe('when the user moves around in a buffer that is not being edited', func
     assert.same({}, patterns_fired)
   end)
 
-  it("does not count keys or detect patterns in tobira's own Progress panel", function()
-    require('tobira.ui.progress').open()
+  it("does not count keys or detect patterns in scorer's own Progress panel", function()
+    require('scorer.ui.progress').open()
     type_j_streak()
     assert.equals(0, logger.get('j').count)
     assert.same({}, patterns_fired)

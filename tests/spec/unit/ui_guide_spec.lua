@@ -1,9 +1,9 @@
 require('tests.isolate_data')
 
--- Pure render tests for :TobiraGuide. Mirrors ui/stats.lua's pattern:
+-- Pure render tests for :ScorerGuide. Mirrors ui/stats.lua's pattern:
 -- M.build(usage) is pure (no logger.get_all() call inside it), so layout can
 -- be asserted without opening a real window.
-local guide = require('tobira.ui.guide')
+local guide = require('scorer.ui.guide')
 
 local function entry(overrides)
   local base = { count = 0, sessions = {}, shown = 0, suppressed = false, pinned = false }
@@ -58,7 +58,7 @@ end
 local function find_guide_win()
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     local buf = vim.api.nvim_win_get_buf(win)
-    if vim.bo[buf].filetype == 'tobira_guide' then
+    if vim.bo[buf].filetype == 'scorer_guide' then
       return win
     end
   end
@@ -71,7 +71,7 @@ end
 -- immune to the per-category cap and to unrelated registry commands
 -- tying on "never tried" and crowding out the one row a test is asserting on.
 local function usage_with_overrides(overrides)
-  local commands = require('tobira.commands')
+  local commands = require('scorer.commands')
   local usage = {}
   for cmd, e in pairs(commands.registry) do
     if not e.compound then
@@ -112,7 +112,7 @@ end
 
 describe('when there is nothing pinned and every command is mastered', function()
   it('renders the all_mastered message', function()
-    local commands = require('tobira.commands')
+    local commands = require('scorer.commands')
     local usage = {}
     for cmd, e in pairs(commands.registry) do
       if not e.compound then
@@ -149,7 +149,7 @@ describe('when a command is pinned', function()
   end)
 
   it('renders even when the auto section has no items to show', function()
-    local commands = require('tobira.commands')
+    local commands = require('scorer.commands')
     local usage = { ['ciw'] = entry({ pinned = true, count = 200 }) }
     for cmd, e in pairs(commands.registry) do
       if not e.compound and cmd ~= 'ciw' then
@@ -171,7 +171,7 @@ end)
 describe('when a pinned command has decayed into a forgotten state', function()
   local forgotten_data = { count = 200, sessions = { 8, 9, 0, 0 }, shown = 0, suppressed = false, pinned = true }
 
-  it('renders the ⟳ glyph with TobiraGuideForgotten on the pinned row', function()
+  it('renders the ⟳ glyph with ScorerGuideForgotten on the pinned row', function()
     local lines, hls = guide.build({ [';'] = forgotten_data })
     local row_lnum, row
     for i, line in ipairs(lines) do
@@ -181,7 +181,7 @@ describe('when a pinned command has decayed into a forgotten state', function()
     end
     assert.is_not_nil(row, 'expected a pinned row for ;')
     assert.is_not_nil(row:find('⟳', 1, true))
-    assert.is_not_nil(find_hl(hls, row_lnum, 'TobiraGuideForgotten'))
+    assert.is_not_nil(find_hl(hls, row_lnum, 'ScorerGuideForgotten'))
   end)
 
   it('still shows the ● pin marker alongside the forgotten glyph', function()
@@ -196,7 +196,7 @@ describe('when a pinned command has decayed into a forgotten state', function()
     -- necessarily on the same physical line as the key -- check the whole
     -- rendered row instead of only the line find_line(lines, ';') happens to
     -- match first.
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local lines = guide.build({ [';'] = forgotten_data })
     assert.is_not_nil(find_line(lines, loc.guide.forgotten_suffix))
   end)
@@ -204,7 +204,7 @@ end)
 
 describe('when a pinned command is not forgotten', function()
   it('renders no ⟳ glyph and no forgotten_suffix', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local lines = guide.build({ ['ciw'] = entry({ pinned = true, count = 5 }) })
     local row = find_line(lines, 'ciw')
     assert.is_not_nil(row)
@@ -216,7 +216,7 @@ end)
 -- ── mastery-symbol column ────────────────────────────────────────────────────
 
 describe('when a command has never been tried (mastery level 0)', function()
-  it('renders the row with TobiraDim and no glyph', function()
+  it('renders the row with ScorerDim and no glyph', function()
     local usage = usage_with_overrides({ [';'] = entry({ count = 0 }) })
     local lines, hls = guide.build(usage)
     local row_lnum = nil
@@ -226,14 +226,14 @@ describe('when a command has never been tried (mastery level 0)', function()
       end
     end
     assert.is_not_nil(row_lnum, 'expected a row for ;')
-    assert.is_not_nil(find_hl(hls, row_lnum, 'TobiraDim'))
-    assert.is_nil(find_hl(hls, row_lnum, 'TobiraGuideMastered'))
-    assert.is_nil(find_hl(hls, row_lnum, 'TobiraGuideForgotten'))
+    assert.is_not_nil(find_hl(hls, row_lnum, 'ScorerDim'))
+    assert.is_nil(find_hl(hls, row_lnum, 'ScorerGuideMastered'))
+    assert.is_nil(find_hl(hls, row_lnum, 'ScorerGuideForgotten'))
   end)
 end)
 
 describe('when a command has been tried but not mastered (level 1)', function()
-  it('renders a ☆ glyph with TobiraGuideHint', function()
+  it('renders a ☆ glyph with ScorerGuideHint', function()
     local usage = usage_with_overrides({ [';'] = entry({ count = 5 }) })
     local lines, hls = guide.build(usage)
     local row = find_line(lines, ';')
@@ -257,7 +257,7 @@ describe('when a command was mastered but is now forgotten', function()
     assert.is_not_nil(find_line(lines, ';'))
   end)
 
-  it('renders the ⟳ glyph with TobiraGuideForgotten, not ★', function()
+  it('renders the ⟳ glyph with ScorerGuideForgotten, not ★', function()
     local lines, hls = guide.build(usage_with_overrides({ [';'] = forgotten_data }))
     local row_lnum, row
     for i, line in ipairs(lines) do
@@ -267,13 +267,13 @@ describe('when a command was mastered but is now forgotten', function()
     end
     assert.is_not_nil(row:find('⟳', 1, true))
     assert.is_nil(row:find('★', 1, true))
-    assert.is_not_nil(find_hl(hls, row_lnum, 'TobiraGuideForgotten'))
+    assert.is_not_nil(find_hl(hls, row_lnum, 'ScorerGuideForgotten'))
   end)
 
   it('appends the forgotten_suffix to the description', function()
     -- Same wrap caveat as the pinned-forgotten test above: check the
     -- whole rendered row, not just the first physical line find_line finds.
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local lines = guide.build(usage_with_overrides({ [';'] = forgotten_data }))
     assert.is_not_nil(find_line(lines, loc.guide.forgotten_suffix))
   end)
@@ -346,7 +346,7 @@ describe('per-category cap', function()
     assert.is_not_nil(rows[2]:find(';', 1, true))
     assert.is_not_nil(rows[3]:find('<C-d>', 1, true))
 
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     assert.equals('      ' .. string.format(loc.guide.more_suffix, 1), rows[4])
   end)
 
@@ -407,7 +407,7 @@ describe('the footer', function()
   end)
 
   it('does not define a focus_hint locale string anymore', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     assert.is_nil(loc.guide.focus_hint)
   end)
 
@@ -444,7 +444,7 @@ describe('the guide window is enterable so overflow can be scrolled (#266)', fun
 end)
 
 describe('M.refresh() respects the same height cap as M.open() (#266 regression)', function()
-  local logger = require('tobira.core.logger')
+  local logger = require('scorer.core.logger')
 
   before_each(function()
     logger.reset()
@@ -459,7 +459,7 @@ describe('M.refresh() respects the same height cap as M.open() (#266 regression)
     -- Pinned commands bypass the mastery-level category ceiling entirely, so
     -- pinning most of the registry is the simplest way to reliably blow past
     -- the height cap without having to engineer a specific mastery profile.
-    local commands = require('tobira.commands')
+    local commands = require('scorer.commands')
     local pinned_count = 0
     for cmd, e in pairs(commands.registry) do
       if not e.compound then
@@ -492,7 +492,7 @@ end)
 -- zero indent on continuation lines, and a trailing count could dangle.
 
 describe('wrapped continuation lines for long annotations are indented (#267)', function()
-  local integrations = require('tobira.core.integrations')
+  local integrations = require('scorer.core.integrations')
 
   local function fake_keymap(entries)
     return function(_mode)
@@ -599,7 +599,7 @@ end)
 -- line verbatim, unbounded by WIDTH.
 
 describe("a long <Plug>(...)-style remap target can't be wrapped by whitespace splitting (#267 regression)", function()
-  local integrations = require('tobira.core.integrations')
+  local integrations = require('scorer.core.integrations')
 
   before_each(function()
     integrations.reset()
@@ -674,7 +674,7 @@ end)
 
 describe('category ordering (regression)', function()
   it('renders categories in the fixed CATEGORY_ORDER, skipping empty ones', function()
-    local commands = require('tobira.commands')
+    local commands = require('scorer.commands')
     local usage = {}
     -- Master every category except motion and edit, so only those two show.
     for cmd, e in pairs(commands.registry) do
@@ -699,15 +699,15 @@ describe('category ordering (regression)', function()
 end)
 
 -- guide.lua keeps its own CATEGORY_ORDER list separate from skills.lua's
--- (see the module dependency rules in lua/tobira/CLAUDE.md — guide.lua does
+-- (see the module dependency rules in lua/scorer/CLAUDE.md — guide.lua does
 -- not require skills.lua). A category present in commands.registry but
 -- missing from CATEGORY_ORDER is silently dropped from the panel (by_cat
 -- still has the entry, but the render loop below only walks CATEGORY_ORDER)
 -- — this test guards against that gap recurring for the next new category.
 describe('category coverage (regression, #111)', function()
   it('renders a section header for every category present in the registry', function()
-    local commands = require('tobira.commands')
-    local loc = require('tobira.i18n').load()
+    local commands = require('scorer.commands')
+    local loc = require('scorer.i18n').load()
     local cat_labels = (loc.progress and loc.progress.categories) or {}
 
     local categories = {}
@@ -750,7 +750,7 @@ describe('category coverage (regression, #111)', function()
       local label = cat_labels[cat] or cat
       assert.is_not_nil(
         find_line(lines, '  ' .. label),
-        cat .. ': no "' .. label .. '" section header rendered in :TobiraGuide (missing from guide.lua CATEGORY_ORDER?)'
+        cat .. ': no "' .. label .. '" section header rendered in :ScorerGuide (missing from guide.lua CATEGORY_ORDER?)'
       )
     end
   end)
@@ -790,7 +790,7 @@ describe('auto-refresh when switching windows (regression)', function()
     local guide_win = nil
     for _, win in ipairs(vim.api.nvim_list_wins()) do
       local buf = vim.api.nvim_win_get_buf(win)
-      if vim.bo[buf].filetype == 'tobira_guide' then
+      if vim.bo[buf].filetype == 'scorer_guide' then
         guide_win = win
       end
     end
@@ -847,7 +847,7 @@ describe('when the guide window is opened, closed, or toggled', function()
   end)
 
   it('re-renders the buffer content when refresh() is called while open', function()
-    local logger = require('tobira.core.logger')
+    local logger = require('scorer.core.logger')
     logger.reset()
     guide.open()
     logger.set_pinned(';', true)
@@ -856,7 +856,7 @@ describe('when the guide window is opened, closed, or toggled', function()
     local buf = nil
     for _, win in ipairs(vim.api.nvim_list_wins()) do
       local b = vim.api.nvim_win_get_buf(win)
-      if vim.bo[b].filetype == 'tobira_guide' then
+      if vim.bo[b].filetype == 'scorer_guide' then
         buf = b
       end
     end
@@ -882,7 +882,7 @@ end)
 -- graph_spec.lua's "keymap overrides" describe block for find_best()'s side.
 
 describe('keymap overrides (#63)', function()
-  local integrations = require('tobira.core.integrations')
+  local integrations = require('scorer.core.integrations')
 
   local function fake_keymap(entries)
     return function(_mode)
@@ -899,7 +899,7 @@ describe('keymap overrides (#63)', function()
 
   it('substitutes the description with the remapped_suffix when the remap is functionally equivalent', function()
     integrations.refresh(fake_keymap({ { lhs = 'Y', rhs = 'y$', noremap = 1 } }))
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local lines = guide.build(usage_with_overrides({ ['Y'] = entry({ count = 0 }) }))
     local row_lnum
     for i, line in ipairs(lines) do
@@ -930,7 +930,7 @@ describe('keymap overrides (#63)', function()
     local lines = guide.build(usage_with_overrides({ ['Y'] = entry({ count = 0 }) }))
     local row = find_line(lines, 'Y')
     assert.is_not_nil(row)
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     assert.is_nil(row:find(string.format(loc.guide.remapped_suffix, 'y$'), 1, true))
   end)
 
@@ -942,7 +942,7 @@ describe('keymap overrides (#63)', function()
       -- to EQUIVALENT_REMAPS, this row was hidden entirely on every stock
       -- install with matchit loaded -- the same bug class as Y.
       integrations.refresh(fake_keymap({ { lhs = '%', rhs = '<Plug>(MatchitNormalForward)', noremap = 0 } }))
-      local loc = require('tobira.i18n').load()
+      local loc = require('scorer.i18n').load()
       local lines = guide.build(usage_with_overrides({ ['%'] = entry({ count = 0 }) }))
       local row_lnum
       for i, line in ipairs(lines) do
@@ -978,7 +978,7 @@ end)
 -- auto-vs-pinned remap behavior this guards.
 
 describe('pinned row + keymap overrides (#164)', function()
-  local integrations = require('tobira.core.integrations')
+  local integrations = require('scorer.core.integrations')
 
   local function fake_keymap(entries)
     return function(_mode)
@@ -995,7 +995,7 @@ describe('pinned row + keymap overrides (#164)', function()
 
   it('substitutes the description with remapped_suffix on a pinned row, like the auto section', function()
     integrations.refresh(fake_keymap({ { lhs = 'Y', rhs = 'y$', noremap = 1 } }))
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local lines = guide.build(usage_with_overrides({ ['Y'] = entry({ pinned = true, count = 0 }) }))
     local row_lnum
     for i, line in ipairs(lines) do
@@ -1011,7 +1011,7 @@ describe('pinned row + keymap overrides (#164)', function()
 
   it('keeps a non-equivalent remap visible with a "no longer valid" note instead of omitting it', function()
     integrations.refresh(fake_keymap({ { lhs = 's', rhs = '<Plug>(some-plugin-thing)', noremap = 0 } }))
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local lines = guide.build(usage_with_overrides({ ['s'] = entry({ pinned = true, count = 0 }) }))
     local row_lnum
     for i, line in ipairs(lines) do
@@ -1064,7 +1064,7 @@ end)
 -- nvim_buf_set_extmark()-based call.
 
 describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', function()
-  local logger = require('tobira.core.logger')
+  local logger = require('scorer.core.logger')
 
   before_each(function()
     logger.reset()
@@ -1078,7 +1078,7 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
   local function guide_buf()
     for _, win in ipairs(vim.api.nvim_list_wins()) do
       local b = vim.api.nvim_win_get_buf(win)
-      if vim.bo[b].filetype == 'tobira_guide' then
+      if vim.bo[b].filetype == 'scorer_guide' then
         return b
       end
     end
@@ -1086,7 +1086,7 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
   end
 
   local function real_extmark(buf, lnum, group)
-    local ns = vim.api.nvim_create_namespace('tobira_guide')
+    local ns = vim.api.nvim_create_namespace('scorer_guide')
     local marks = vim.api.nvim_buf_get_extmarks(buf, ns, { lnum, 0 }, { lnum, -1 }, { details = true })
     for _, m in ipairs(marks) do
       if m[4].hl_group == group then
@@ -1111,19 +1111,19 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
     local _, expected_hls = guide.build(usage)
     local expected
     for _, h in ipairs(expected_hls) do
-      if h.group == 'TobiraGuideKey' then
+      if h.group == 'ScorerGuideKey' then
         expected = h
       end
     end
-    assert.is_not_nil(expected, 'expected a TobiraGuideKey range in the pure build output')
+    assert.is_not_nil(expected, 'expected a ScorerGuideKey range in the pure build output')
 
     seed_live_usage(usage)
     guide.open()
     local buf = guide_buf()
     assert.is_not_nil(buf, 'expected to find the open guide buffer')
 
-    local mark = real_extmark(buf, expected.lnum, 'TobiraGuideKey')
-    assert.is_not_nil(mark, 'expected a real TobiraGuideKey extmark on the pinned row')
+    local mark = real_extmark(buf, expected.lnum, 'ScorerGuideKey')
+    assert.is_not_nil(mark, 'expected a real ScorerGuideKey extmark on the pinned row')
     assert.equals(expected.cs, mark[3])
     assert.equals(expected.ce, mark[4].end_col)
     assert.equals(expected.lnum, mark[4].end_row, 'a partial range must stay on its own line')
@@ -1134,11 +1134,11 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
     local lines, expected_hls = guide.build(usage)
     local expected
     for _, h in ipairs(expected_hls) do
-      if h.group == 'TobiraDim' and lines[h.lnum + 1]:find(';', 1, true) then
+      if h.group == 'ScorerDim' and lines[h.lnum + 1]:find(';', 1, true) then
         expected = h
       end
     end
-    assert.is_not_nil(expected, 'expected a full-line TobiraDim range on the ; row')
+    assert.is_not_nil(expected, 'expected a full-line ScorerDim range on the ; row')
     assert.equals(-1, expected.ce, 'sanity check: this row must be the legacy col_end == -1 case')
 
     seed_live_usage(usage)
@@ -1146,8 +1146,8 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
     local buf = guide_buf()
     assert.is_not_nil(buf, 'expected to find the open guide buffer')
 
-    local mark = real_extmark(buf, expected.lnum, 'TobiraDim')
-    assert.is_not_nil(mark, 'expected a real TobiraDim extmark on the never-tried row')
+    local mark = real_extmark(buf, expected.lnum, 'ScorerDim')
+    assert.is_not_nil(mark, 'expected a real ScorerDim extmark on the never-tried row')
     local details = mark[4]
     assert.equals(
       expected.lnum,

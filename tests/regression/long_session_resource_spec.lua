@@ -24,13 +24,13 @@ require('tests.isolate_data')
 --   nvim --headless --noplugin -u tests/minimal_init.lua \
 --     -c "PlenaryBustedDirectory tests/regression/ {minimal_init = 'tests/minimal_init.lua', sequential = true}"
 
-local logger = require('tobira.core.logger')
-local suggest = require('tobira.core.suggest')
-local config = require('tobira.core.config')
+local logger = require('scorer.core.logger')
+local suggest = require('scorer.core.suggest')
+local config = require('scorer.core.config')
 
 -- Test-local disk cleanup, mirroring logger_spec.lua/suggest_spec.lua's helper of the
 -- same name.
-local _data_file = vim.fn.stdpath('data') .. '/tobira/usage.json'
+local _data_file = vim.fn.stdpath('data') .. '/scorer/usage.json'
 local function wipe_disk()
   pcall(os.remove, _data_file)
 end
@@ -301,7 +301,7 @@ describe('after a long, realistic session with a mix of adopted and un-adopted s
   -- real, kept as a permanent regression guard.
   it('keeps the number of active vim.on_key namespaces within a small bound of the session-start baseline', function()
     local result = run_long_session()
-    -- Generous headroom: the persistent tobira_logger/tobira_idle
+    -- Generous headroom: the persistent scorer_logger/scorer_idle
     -- namespaces are already inside baseline_on_key (measured after setup);
     -- this only allows a couple more beyond that, not one per shown-and-
     -- unadopted suggestion.

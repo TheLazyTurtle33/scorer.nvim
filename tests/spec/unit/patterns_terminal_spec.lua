@@ -7,13 +7,13 @@ require('tests.isolate_data')
 -- patterns_insert.lua's insert-mode iseq/feed_insert: shares no state with
 -- either and is never called from the same code path (logger.lua only calls
 -- feed_terminal() while its mode cache says mode() == 't') — see
--- lua/tobira/CLAUDE.md's "Module splitting policy".
+-- lua/scorer/CLAUDE.md's "Module splitting policy".
 --
 -- logger.lua feeds a canonical key name ('<Esc>') for the one key this cares
 -- about, or nil for any other key (including <C-\><C-n> itself, and anything
 -- the terminal job consumes) — same convention as feed_insert().
 
-local patterns_terminal = require('tobira.core.patterns_terminal')
+local patterns_terminal = require('scorer.core.patterns_terminal')
 
 local function tseq()
   return patterns_terminal.new_terminal_seq()

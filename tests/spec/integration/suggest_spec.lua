@@ -1,9 +1,9 @@
 require('tests.isolate_data')
 
-local suggest = require('tobira.core.suggest')
-local logger = require('tobira.core.logger')
-local config = require('tobira.core.config')
-local integrations = require('tobira.core.integrations')
+local suggest = require('scorer.core.suggest')
+local logger = require('scorer.core.logger')
+local config = require('scorer.core.config')
+local integrations = require('scorer.core.integrations')
 
 -- Test-local disk cleanup, mirroring logger_spec.lua's helper of the same
 -- name. logger.reset() deliberately does no I/O, so it only clears in-memory
@@ -11,7 +11,7 @@ local integrations = require('tobira.core.integrations')
 -- instead of unconditionally overwriting it, so a stale on-disk entry from
 -- an earlier test (e.g. a command a previous test adopted) would otherwise
 -- leak into this file's tests the first time any of them saves.
-local _data_file = vim.fn.stdpath('data') .. '/tobira/usage.json'
+local _data_file = vim.fn.stdpath('data') .. '/scorer/usage.json'
 local function wipe_disk()
   pcall(os.remove, _data_file)
 end
@@ -111,7 +111,7 @@ describe('when a command has been shown the maximum number of times without adop
   end)
 end)
 
-describe('when :Tobira is called but there is nothing new to suggest', function()
+describe('when :Scorer is called but there is nothing new to suggest', function()
   before_each(function()
     wipe_disk()
     logger.reset()
@@ -254,7 +254,7 @@ describe('when the user presses the suggested command after seeing it', function
   end)
 
   it('makes the command detectable as adopted', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show(';')
     end)
@@ -384,7 +384,7 @@ describe('when a suggestion is shown directly via suggest.show', function()
   end)
 end)
 
-describe('when :Tobira is invoked manually', function()
+describe('when :Scorer is invoked manually', function()
   before_each(function()
     wipe_disk()
     logger.reset()
@@ -417,7 +417,7 @@ describe('when the user has real i usage but has never triggered a terminal-mode
     suggest.reset_session()
   end)
 
-  it('never shows <C-\\><C-n> via :Tobira manual, even though i is its only trigger', function()
+  it('never shows <C-\\><C-n> via :Scorer manual, even though i is its only trigger', function()
     local usage = logger.get_all()
     usage['i'] = { count = 500, sessions = {}, shown = 0, suppressed = false }
     local shown_cmd = nil
@@ -565,7 +565,7 @@ describe('when showing a command that has no suggestion entry', function()
   end)
 end)
 
-describe('when :Tobira is called and a suggestion is available', function()
+describe('when :Scorer is called and a suggestion is available', function()
   before_each(function()
     wipe_disk()
     logger.reset()
@@ -594,8 +594,8 @@ describe('when manual is called and the user level limits the suggestion pool', 
   end)
 
   it('only suggests commands appropriate for novice level', function()
-    local level_mod = require('tobira.core.level')
-    local commands = require('tobira.commands')
+    local level_mod = require('scorer.core.level')
+    local commands = require('scorer.commands')
     -- Only x is used → novice level → max_level = beginner
     -- x has multiple beginner-level downstreams (D, r, s, …); all intermediate/advanced excluded
     local usage = logger.get_all()
@@ -765,7 +765,7 @@ describe('when the focused flag is passed to on_show', function()
     assert.is_false(result.focused)
   end)
 
-  it('passes focused=true for manual :Tobira invocations', function()
+  it('passes focused=true for manual :Scorer invocations', function()
     config.setup({})
     local usage = logger.get_all()
     usage['f'] = { count = 5, shown = 0, sessions = {}, suppressed = false }
@@ -895,7 +895,7 @@ describe('when a multi-char command is suggested and then typed (literal sequenc
   end)
 
   it('marks cw as adopted when the user types cw', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('cw')
     end)
@@ -906,7 +906,7 @@ describe('when a multi-char command is suggested and then typed (literal sequenc
   end)
 
   it('marks ddp as adopted when the user types ddp', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('ddp')
     end)
@@ -916,7 +916,7 @@ describe('when a multi-char command is suggested and then typed (literal sequenc
   end)
 
   it('marks gn as adopted when the user types gn', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     vim.fn.setreg('/', 'hello')
     with_float_spy(function()
       suggest.show('gn')
@@ -938,7 +938,7 @@ describe('when a special-key command is suggested and then typed', function()
   end)
 
   it('marks <C-r> as adopted when the user presses Ctrl-R', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     local cr = vim.api.nvim_replace_termcodes('<C-r>', true, false, true)
     with_float_spy(function()
       suggest.show('<C-r>')
@@ -949,7 +949,7 @@ describe('when a special-key command is suggested and then typed', function()
   end)
 
   it('marks <C-d> as adopted when the user presses Ctrl-D', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     local cd = vim.api.nvim_replace_termcodes('<C-d>', true, false, true)
     with_float_spy(function()
       suggest.show('<C-d>')
@@ -970,7 +970,7 @@ describe('when a count-prefix command ({n}) is suggested', function()
   end)
 
   it('marks {n}j as adopted when the user types 3j', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('{n}j')
     end)
@@ -980,7 +980,7 @@ describe('when a count-prefix command ({n}) is suggested', function()
   end)
 
   it('marks {n}j as adopted when the user types 10j', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('{n}j')
     end)
@@ -990,7 +990,7 @@ describe('when a count-prefix command ({n}) is suggested', function()
   end)
 
   it('marks {n}j as adopted when the user types 1j', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('{n}j')
     end)
@@ -1000,7 +1000,7 @@ describe('when a count-prefix command ({n}) is suggested', function()
   end)
 
   it('marks {n}x as adopted when the user types 4x', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('{n}x')
     end)
@@ -1010,7 +1010,7 @@ describe('when a count-prefix command ({n}) is suggested', function()
   end)
 
   it('does NOT mark {n}j adopted when the user types just j', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('{n}j')
     end)
@@ -1020,7 +1020,7 @@ describe('when a count-prefix command ({n}) is suggested', function()
   end)
 
   it('does NOT mark {n}j adopted when the user types 0j (0 is a motion, not a count)', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('{n}j')
     end)
@@ -1043,7 +1043,7 @@ describe('adoption detection — nasty / adversarial cases', function()
   end)
 
   it('does NOT adopt cw when the user types cb (wrong suffix)', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('cw')
     end)
@@ -1054,7 +1054,7 @@ describe('adoption detection — nasty / adversarial cases', function()
   end)
 
   it('does NOT adopt gn when the user types gb', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('gn')
     end)
@@ -1064,7 +1064,7 @@ describe('adoption detection — nasty / adversarial cases', function()
   end)
 
   it('does NOT adopt cw when the user types only c and stops', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('cw')
     end)
@@ -1076,7 +1076,7 @@ describe('adoption detection — nasty / adversarial cases', function()
   end)
 
   it('still adopts cw after many intervening keystrokes', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('cw')
     end)
@@ -1089,7 +1089,7 @@ describe('adoption detection — nasty / adversarial cases', function()
   end)
 
   it('does NOT fire the adoption watcher after reset_session', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('cw')
     end)
@@ -1112,7 +1112,7 @@ describe('adoption detection — nasty / adversarial cases', function()
   end)
 
   it('adopting one command does not prevent adoption of another', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     -- two back-to-back shows would be blocked by cooldown; disable it
     config.setup({ suggestion_cooldown = 0 })
     with_float_spy(function()
@@ -1133,7 +1133,7 @@ describe('adoption detection — nasty / adversarial cases', function()
   end)
 
   it('does not advance the adoption buffer for keys with typed="" (internal keys)', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show(';')
     end)
@@ -1144,7 +1144,7 @@ describe('adoption detection — nasty / adversarial cases', function()
   end)
 
   it('does not double-adopt: watcher is removed after first match', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     with_float_spy(function()
       suggest.show('cw')
     end)
@@ -1368,7 +1368,7 @@ end)
 -- See docs/adr/0112-unified-suggestion-scheduling.md for the design.
 
 describe('when a reactive pattern is queued at the same moment the ambient idle timer would also fire (#290)', function()
-  local graph = require('tobira.core.graph')
+  local graph = require('scorer.core.graph')
   local orig_find_best
 
   before_each(function()
@@ -1913,7 +1913,7 @@ describe('when the current buffer is a read-only plugin panel', function()
     assert.is_true(shown)
   end)
 
-  it('still shows a suggestion requested with :Tobira', function()
+  it('still shows a suggestion requested with :Scorer', function()
     local usage = logger.get_all()
     usage['f'] = { count = 5, shown = 0, sessions = {}, suppressed = false }
     local shown = with_float_spy(function()
@@ -1923,7 +1923,7 @@ describe('when the current buffer is a read-only plugin panel', function()
   end)
 
   it('does not treat keys typed in it as adopting a shown suggestion', function()
-    local graph = require('tobira.core.graph')
+    local graph = require('scorer.core.graph')
     vim.api.nvim_set_current_buf(start_buf)
     with_float_spy(function()
       suggest.show(';')

@@ -25,7 +25,7 @@
 -- (two guards both letting a detector run) rather than just asserting
 -- something the wrapper's own routing already assumed.
 
-local patterns_cmdline = require('tobira.core.patterns_cmdline')
+local patterns_cmdline = require('scorer.core.patterns_cmdline')
 
 local M = {}
 

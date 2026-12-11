@@ -5,8 +5,8 @@ require('tests.isolate_data')
 -- and prevents a locale branch left open across a large refactor from
 -- silently drifting out of sync (as happened during a past French-locale review).
 
-local en = require('tobira.locales.en')
-local ja = require('tobira.locales.ja')
+local en = require('scorer.locales.en')
+local ja = require('scorer.locales.ja')
 
 -- Recursively verify that all leaf string values in en_tbl exist and are
 -- non-empty in other_tbl. Arrays (numeric keys) are skipped.
@@ -110,7 +110,7 @@ end)
 
 local function discover_locale_names()
   local names = {}
-  for _, filename in ipairs(vim.fn.readdir('lua/tobira/locales')) do
+  for _, filename in ipairs(vim.fn.readdir('lua/scorer/locales')) do
     local name = filename:match('^(%a+)%.lua$')
     if name and name ~= 'en' then
       table.insert(names, name)
@@ -135,12 +135,12 @@ describe('every locale file next to en.lua', function()
 
   for _, name in ipairs(locale_names) do
     it('has every en.lua key, fully recursively, present and non-empty in ' .. name .. '.lua', function()
-      local loc = require('tobira.locales.' .. name)
+      local loc = require('scorer.locales.' .. name)
       assert_strings_match(en, loc, name, name .. '.lua')
     end)
 
     it('has no orphaned keys not present in en.lua, fully recursively, in ' .. name .. '.lua', function()
-      local loc = require('tobira.locales.' .. name)
+      local loc = require('scorer.locales.' .. name)
       assert_no_orphan_keys(en, loc, name, name .. '.lua')
     end)
   end
@@ -173,7 +173,7 @@ describe('suggestion title format', function()
 
   for _, name in ipairs(locale_names) do
     it('every ' .. name .. '.lua suggestion title contains the " — " separator', function()
-      local loc = require('tobira.locales.' .. name)
+      local loc = require('scorer.locales.' .. name)
       for cmd, entry in pairs(loc.suggestions) do
         assert.is_not_nil(entry.title:find(' — ', 1, true), cmd .. ': title missing " — " separator in ' .. name .. '.lua')
       end
@@ -355,7 +355,7 @@ describe('guide.more_suffix (#96)', function()
 
   for _, name in ipairs(locale_names) do
     it('is a non-empty string containing a %d placeholder in ' .. name .. '.lua', function()
-      local loc = require('tobira.locales.' .. name)
+      local loc = require('scorer.locales.' .. name)
       assert.is_string(loc.guide.more_suffix)
       assert.is_not_nil(loc.guide.more_suffix:find('%d', 1, true))
     end)
@@ -374,7 +374,7 @@ describe('guide.remapped_suffix (#63)', function()
 
   for _, name in ipairs(locale_names) do
     it('is a non-empty string containing a %s placeholder in ' .. name .. '.lua', function()
-      local loc = require('tobira.locales.' .. name)
+      local loc = require('scorer.locales.' .. name)
       assert.is_string(loc.guide.remapped_suffix)
       assert.is_not_nil(loc.guide.remapped_suffix:find('%s', 1, true))
     end)
@@ -393,7 +393,7 @@ describe('notifications.remap_detected (#63)', function()
 
   for _, name in ipairs(locale_names) do
     it('is a non-empty string containing two %s placeholders in ' .. name .. '.lua', function()
-      local loc = require('tobira.locales.' .. name)
+      local loc = require('scorer.locales.' .. name)
       assert.is_string(loc.notifications.remap_detected)
       assert.equals(2, select(2, loc.notifications.remap_detected:gsub('%%s', '')))
     end)
@@ -455,7 +455,7 @@ describe('format-string placeholder sequence matches en.lua, across every locale
   for path, expected_seq in pairs(en_format_keys) do
     for _, name in ipairs(locale_names) do
       it(path .. ' has the same %s/%d placeholder sequence in ' .. name .. '.lua as en.lua', function()
-        local loc = require('tobira.locales.' .. name)
+        local loc = require('scorer.locales.' .. name)
         local val = get_by_path(loc, path)
         assert.is_string(val, path .. ': missing or not a string in ' .. name .. '.lua')
         local actual_seq = specifier_sequence(val)

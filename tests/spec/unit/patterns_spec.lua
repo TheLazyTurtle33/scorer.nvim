@@ -3,7 +3,7 @@ require('tests.isolate_data')
 -- Pure unit tests for pattern detection.
 -- No vim.* calls — patterns.lua has zero Neovim dependencies.
 
-local patterns = require('tobira.core.patterns')
+local patterns = require('scorer.core.patterns')
 
 local function seq()
   return patterns.new_seq()
@@ -408,7 +408,7 @@ describe('when j is pressed 10 times in a row on a genuinely wrapped line', func
   end)
 end)
 
-describe('tobira.core.patterns.is_wrapped_line', function()
+describe('scorer.core.patterns.is_wrapped_line', function()
   it('reports genuinely wrapped when the line display width exceeds the window text width', function()
     assert.is_true(patterns.is_wrapped_line(200, 80))
   end)

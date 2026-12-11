@@ -4,11 +4,11 @@ require('tests.isolate_data')
 -- (phase 1) and installed helper plugins (phase 2), so graph.find_best() and
 -- ui/guide.lua never present a remapped key as if it still did what
 -- commands.lua says, and so config.integrations-gated promotions can boost a
--- suggestion when a relevant plugin is present. See lua/tobira/CLAUDE.md for
+-- suggestion when a relevant plugin is present. See lua/scorer/CLAUDE.md for
 -- why this lives in its own file rather than inside graph.lua.
 
-local integrations = require('tobira.core.integrations')
-local config = require('tobira.core.config')
+local integrations = require('scorer.core.integrations')
+local config = require('scorer.core.config')
 
 local function fake_keymap(entries)
   return function(_mode)
@@ -80,7 +80,7 @@ describe('M.refresh — keymap override detection (phase 1)', function()
       -- Neovim auto-loads runtime/plugin/matchit.vim by default (packadd
       -- matchit), which does `nmap <silent> % <Plug>(MatchitNormalForward)`.
       -- This is a strict, compatible superset of the built-in % for the
-      -- basic bracket-jump behavior tobira teaches, so it must not suppress
+      -- basic bracket-jump behavior scorer teaches, so it must not suppress
       -- the % suggestion the way a genuinely different remap would.
       integrations.refresh(fake_keymap({ { lhs = '%', rhs = '<Plug>(MatchitNormalForward)', noremap = 0 } }))
       assert.is_true(integrations.is_overridden('%'))
@@ -267,7 +267,7 @@ describe('M.refresh — insert-mode registry entries are checked against insert-
   end)
 
   it('DOES flag <C-t> as overridden when a genuine INSERT-mode remap exists (false-negative fixed)', function()
-    -- inoremap <C-t> <Nop> -- genuinely overrides what tobira teaches (indent without leaving insert).
+    -- inoremap <C-t> <Nop> -- genuinely overrides what scorer teaches (indent without leaving insert).
     integrations.refresh(fake_keymap_by_mode({ i = { { lhs = '<C-t>', rhs = '<Nop>', noremap = 1 } } }))
     assert.is_true(integrations.is_overridden('<C-t>'))
   end)
@@ -525,7 +525,7 @@ describe('M.setup / M.reset', function()
 
   it('registers an augroup that refreshes on VimEnter and SourcePost', function()
     integrations.setup()
-    local autocmds = vim.api.nvim_get_autocmds({ group = 'tobira_integrations' })
+    local autocmds = vim.api.nvim_get_autocmds({ group = 'scorer_integrations' })
     local events = {}
     for _, ac in ipairs(autocmds) do
       events[ac.event] = true

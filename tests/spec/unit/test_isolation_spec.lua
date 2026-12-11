@@ -29,8 +29,8 @@ describe('when a spec runs', function()
   end)
 
   it('gives the logger that isolated data dir', function()
-    local logger = require('tobira.core.logger')
-    assert.equals(vim.fn.stdpath('data') .. '/tobira', logger.data_dir())
+    local logger = require('scorer.core.logger')
+    assert.equals(vim.fn.stdpath('data') .. '/scorer', logger.data_dir())
   end)
 end)
 
@@ -40,7 +40,7 @@ describe('when the logger was loaded before isolation', function()
     assert.has_error(function()
       isolate_data.assert_isolated({
         data_dir = function()
-          return real .. '/tobira'
+          return real .. '/scorer'
         end,
       }, real)
     end)
@@ -50,7 +50,7 @@ describe('when the logger was loaded before isolation', function()
     assert.has_no_error(function()
       isolate_data.assert_isolated({
         data_dir = function()
-          return '/tmp/nvim.test/1/tobira'
+          return '/tmp/nvim.test/1/scorer'
         end,
       }, '/home/someone/.local/share/nvim')
     end)
@@ -74,9 +74,9 @@ describe('when a spec is launched with PlenaryBustedFile and no minimal_init', f
   it('leaves the real usage.json untouched', function()
     local root = vim.fn.tempname()
     local fake_data = root .. '/data'
-    vim.fn.mkdir(fake_data .. '/nvim/tobira', 'p')
+    vim.fn.mkdir(fake_data .. '/nvim/scorer', 'p')
     vim.fn.mkdir(root .. '/config', 'p')
-    local real_file = fake_data .. '/nvim/tobira/usage.json'
+    local real_file = fake_data .. '/nvim/scorer/usage.json'
     local f = io.open(real_file, 'w')
     f:write('{"ciw":{"count":3000}}')
     f:close()

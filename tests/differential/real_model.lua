@@ -28,7 +28,7 @@
 -- unqualified macro_result > result priority), so this wrapper mirrors
 -- logger.lua's real arbitration exactly.
 
-local patterns = require('tobira.core.patterns')
+local patterns = require('scorer.core.patterns')
 
 local M = {}
 

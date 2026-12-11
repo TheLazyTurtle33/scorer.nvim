@@ -1,8 +1,8 @@
 require('tests.isolate_data')
 
-local progress = require('tobira.ui.progress')
-local logger = require('tobira.core.logger')
-local config = require('tobira.core.config')
+local progress = require('scorer.ui.progress')
+local logger = require('scorer.core.logger')
+local config = require('scorer.core.config')
 
 local function setup()
   logger.reset()
@@ -245,7 +245,7 @@ end)
 -- Regression: mastery_sym()'s suppressed branch returns a non-nil group
 -- regardless of data.count, but M.build()'s `if group and data.count > 0` gate
 -- used to require count > 0 too, so a suppressed-but-never-used command fell
--- through to TobiraDim instead -- no visual confirmation the suppression worked.
+-- through to ScorerDim instead -- no visual confirmation the suppression worked.
 
 describe('when an adopted motion skill is suppressed but has never been tried (count = 0)', function()
   before_each(setup)
@@ -256,10 +256,10 @@ describe('when an adopted motion skill is suppressed but has never been tried (c
     assert.is_true(lines_contain(lines, '✗'))
   end)
 
-  it('highlights its own glyph range with TobiraGuideSuppressed, not TobiraDim on its own key', function()
+  it('highlights its own glyph range with ScorerGuideSuppressed, not ScorerDim on its own key', function()
     -- Scoped to this item's own byte ranges rather than the whole row: the
     -- row's other (untouched) sibling cells legitimately get their own
-    -- TobiraDim highlight, so asserting "no TobiraDim anywhere on the row"
+    -- ScorerDim highlight, so asserting "no ScorerDim anywhere on the row"
     -- would be a false positive for the bug this test targets.
     local usage = logger.get_all()
     usage[';'] = entry({ count = 0, suppressed = true })
@@ -272,15 +272,15 @@ describe('when an adopted motion skill is suppressed but has never been tried (c
 
     local found_suppressed, found_dim_on_key = false, false
     for _, h in ipairs(hls) do
-      if h.lnum == row and h.cs == sym_cs and h.ce == sym_ce and h.group == 'TobiraGuideSuppressed' then
+      if h.lnum == row and h.cs == sym_cs and h.ce == sym_ce and h.group == 'ScorerGuideSuppressed' then
         found_suppressed = true
       end
-      if h.lnum == row and h.cs == key_col and h.group == 'TobiraDim' then
+      if h.lnum == row and h.cs == key_col and h.group == 'ScorerDim' then
         found_dim_on_key = true
       end
     end
-    assert.is_true(found_suppressed, 'expected TobiraGuideSuppressed on the glyph byte range even though count is 0')
-    assert.is_false(found_dim_on_key, 'did not expect TobiraDim on the suppressed item key text')
+    assert.is_true(found_suppressed, 'expected ScorerGuideSuppressed on the glyph byte range even though count is 0')
+    assert.is_false(found_dim_on_key, 'did not expect ScorerDim on the suppressed item key text')
   end)
 end)
 
@@ -309,7 +309,7 @@ describe('when an adopted motion skill has decayed into a forgotten state', func
     assert.is_nil(row:find('★', 1, true))
   end)
 
-  it('is highlighted with TobiraGuideForgotten, not a mastered/learning group', function()
+  it('is highlighted with ScorerGuideForgotten, not a mastered/learning group', function()
     local usage = logger.get_all()
     usage[';'] = entry({ count = 200, sessions = { 8, 9, 0, 0 } })
     local lines, hls = progress.build(usage)
@@ -317,14 +317,14 @@ describe('when an adopted motion skill has decayed into a forgotten state', func
     local found_forgotten = false
     for _, h in ipairs(hls) do
       if h.lnum == row_lnum then
-        assert.not_equals('TobiraGuideMastered', h.group)
-        assert.not_equals('TobiraGuideLearning', h.group)
-        if h.group == 'TobiraGuideForgotten' then
+        assert.not_equals('ScorerGuideMastered', h.group)
+        assert.not_equals('ScorerGuideLearning', h.group)
+        if h.group == 'ScorerGuideForgotten' then
           found_forgotten = true
         end
       end
     end
-    assert.is_true(found_forgotten, 'expected a TobiraGuideForgotten highlight on the forgotten row')
+    assert.is_true(found_forgotten, 'expected a ScorerGuideForgotten highlight on the forgotten row')
   end)
 end)
 
@@ -336,12 +336,12 @@ describe('the H1 mastered ratio when the only touched command is forgotten', fun
     local usage = logger.get_all()
     usage[';'] = entry({ count = 200, sessions = { 8, 9, 0, 0 } })
     local lines = progress.build(usage)
-    local skills = require('tobira.core.skills')
+    local skills = require('scorer.core.skills')
     local total = 0
     for _, cat in ipairs(skills.tree) do
       total = total + #cat.items
     end
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local expected_suffix = loc.progress.mastered_total:format(0, total)
     local h1 = lines[2]
     assert.equals(expected_suffix, h1:sub(-#expected_suffix))
@@ -353,7 +353,7 @@ describe('a category section heading when the only touched command in it is forg
   after_each(teardown)
 
   it('does not count the forgotten command as done', function()
-    local skills = require('tobira.core.skills')
+    local skills = require('scorer.core.skills')
     local motion_total = 0
     for _, cat in ipairs(skills.tree) do
       if cat.id == 'motion' then
@@ -482,7 +482,7 @@ describe('the H1 line', function()
 
   it('renders both the level label and the mastered ratio', function()
     local lines = progress.build(logger.get_all())
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local h1 = lines[2]
     assert.is_not_nil(h1:find(loc.progress.level_label, 1, true))
     assert.is_not_nil(h1:find('mastered', 1, true))
@@ -490,8 +490,8 @@ describe('the H1 line', function()
 
   it('right-aligns the mastered ratio at the end of the line', function()
     local lines = progress.build(logger.get_all())
-    local loc = require('tobira.i18n').load()
-    local skills = require('tobira.core.skills')
+    local loc = require('scorer.i18n').load()
+    local skills = require('scorer.core.skills')
     local total = 0
     for _, cat in ipairs(skills.tree) do
       total = total + #cat.items
@@ -539,7 +539,7 @@ describe('the H1 line and separator width in a locale whose footer text is wider
     config.setup({ lang = 'de' })
 
     local lines = progress.build(logger.get_all())
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local str = loc.progress
 
     -- Same title/footer width calc M.open() uses to size the actual window.
@@ -551,7 +551,7 @@ describe('the H1 line and separator width in a locale whose footer text is wider
       { 's', str.footer.stats },
       { 'q', str.footer.close },
     }
-    local _, footer_w = require('tobira.ui.footer').build(footer_items)
+    local _, footer_w = require('scorer.ui.footer').build(footer_items)
     local expected_w = math.max(vim.fn.strdisplaywidth(title_text) + 2, footer_w + 2)
 
     local h1, separator = lines[2], lines[3]
@@ -571,7 +571,7 @@ describe('a category section heading', function()
   after_each(teardown)
 
   it('shows 0 / total when nothing in that category is mastered', function()
-    local skills = require('tobira.core.skills')
+    local skills = require('scorer.core.skills')
     local motion_total = 0
     for _, cat in ipairs(skills.tree) do
       if cat.id == 'motion' then
@@ -596,17 +596,17 @@ describe('when a skill has never been tried (mastery level 0)', function()
   before_each(setup)
   after_each(teardown)
 
-  it('the cell is highlighted with TobiraDim, not a mastery group', function()
+  it('the cell is highlighted with ScorerDim, not a mastery group', function()
     local lines, hls = progress.build(logger.get_all())
     local row = select(1, find_pos(lines, ';')) - 1 -- 0-indexed lnum
     local found_dim = false
     for _, h in ipairs(hls) do
-      if h.lnum == row and h.group == 'TobiraDim' then
+      if h.lnum == row and h.group == 'ScorerDim' then
         found_dim = true
       end
-      assert.not_equals('TobiraGuideMastered', h.group)
+      assert.not_equals('ScorerGuideMastered', h.group)
     end
-    assert.is_true(found_dim, 'expected a TobiraDim highlight on the never-tried row')
+    assert.is_true(found_dim, 'expected a ScorerDim highlight on the never-tried row')
   end)
 end)
 
@@ -622,9 +622,9 @@ end)
 
 describe('when previewing an item that has never been tried', function()
   it('shows the never_tried status tag', function()
-    local skills = require('tobira.core.skills')
+    local skills = require('scorer.core.skills')
     local item = { id = ';', keys = ';', adopted = ';' }
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local _, l2 = progress.preview_lines(item, {})
     assert.is_not_nil(l2:find(loc.progress.preview.never_tried, 1, true))
     assert.same(skills.tree[1] ~= nil, true) -- sanity: skills module loaded
@@ -633,7 +633,7 @@ end)
 
 describe('when previewing an item that has been used but not yet mastered', function()
   it('shows the learning status tag and distance to the next milestone', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local item = { id = ';', keys = ';', adopted = ';' }
     local usage = { [';'] = entry({ count = 50 }) }
     local _, l2 = progress.preview_lines(item, usage)
@@ -646,7 +646,7 @@ end)
 
 describe('when previewing a mastered item', function()
   it('shows the mastered status tag and no distance text', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local item = { id = ';', keys = ';', adopted = ';' }
     local usage = { [';'] = entry({ count = 5000 }) }
     local _, l2 = progress.preview_lines(item, usage)
@@ -657,7 +657,7 @@ end)
 
 describe('when previewing an item that has been forgotten', function()
   it('shows the forgotten status tag', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local item = { id = ';', keys = ';', adopted = ';' }
     local usage = { [';'] = entry({ count = 200, sessions = { 8, 9, 0, 0 } }) }
     local _, l2 = progress.preview_lines(item, usage)
@@ -686,7 +686,7 @@ end)
 
 describe('when previewing an item that has a title defined in the locale', function()
   it('shows the description part of the title, not the raw title', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local item = { id = 'cw', keys = 'cw', adopted = 'cw' }
     local l1 = progress.preview_lines(item, {})
     local desc = loc.suggestions.cw.title:match(' — (.+)$')
@@ -699,7 +699,7 @@ end)
 
 describe('when previewing an item whose key is shorter than the padding width', function()
   it('pads the key out to the aligned column before the description', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local item = { id = 'cw', keys = 'cw', adopted = 'cw' }
     local l1 = progress.preview_lines(item, {})
     local desc = loc.suggestions.cw.title:match(' — (.+)$')
@@ -709,7 +709,7 @@ end)
 
 describe('when previewing an item whose key is at or beyond the padding width', function()
   it('still separates the key from the description with a non-zero gap', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local cases = { '<C-\\><C-n>', '<C-w>q', 'g<C-a>' }
     for _, key in ipairs(cases) do
       assert.is_true(#key >= 6, key .. ' should be >= 6 chars to exercise the bug')
@@ -789,13 +789,13 @@ describe('the footer', function()
   end)
 
   it('renders each key in the accent highlight, next to its localized label', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     progress.open()
     local chunks = vim.api.nvim_win_get_config(vim.fn.win_getid()).footer
     assert.is_table(chunks)
     local accent_keys = {}
     for _, chunk in ipairs(chunks) do
-      if chunk[2] == 'TobiraGuideKey' then
+      if chunk[2] == 'ScorerGuideKey' then
         accent_keys[chunk[1]] = true
       end
     end
@@ -811,7 +811,7 @@ describe('the footer', function()
   end)
 
   it('does not also render the footer labels inside the scrollable buffer', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local lines = progress.build(logger.get_all())
     assert.is_false(
       lines_contain(lines, loc.progress.footer.suppress),
@@ -828,7 +828,7 @@ describe('when g is pressed in the progress window', function()
 
   it('closes progress and opens the guide panel', function()
     local called = false
-    package.loaded['tobira.ui.guide'] = {
+    package.loaded['scorer.ui.guide'] = {
       open = function()
         called = true
       end,
@@ -838,7 +838,7 @@ describe('when g is pressed in the progress window', function()
       vim.fn.feedkeys('g', 'xt')
       vim.api.nvim_feedkeys('', 'x', false)
     end)
-    package.loaded['tobira.ui.guide'] = nil
+    package.loaded['scorer.ui.guide'] = nil
     assert.is_true(ok, err)
     assert.is_true(called, 'expected guide.open() to be called')
     assert.is_false(progress.is_open())
@@ -851,7 +851,7 @@ describe('when s is pressed in the progress window', function()
 
   it('closes progress and opens the stats panel', function()
     local called = false
-    package.loaded['tobira.ui.stats'] = {
+    package.loaded['scorer.ui.stats'] = {
       open = function()
         called = true
       end,
@@ -861,7 +861,7 @@ describe('when s is pressed in the progress window', function()
       vim.fn.feedkeys('s', 'xt')
       vim.api.nvim_feedkeys('', 'x', false)
     end)
-    package.loaded['tobira.ui.stats'] = nil
+    package.loaded['scorer.ui.stats'] = nil
     assert.is_true(ok, err)
     assert.is_true(called, 'expected stats.open() to be called')
     assert.is_false(progress.is_open())
@@ -891,8 +891,8 @@ end)
 -- M.build()'s hls table is already covered as pure data elsewhere in this
 -- file. These tests confirm the *actual* extmarks M.open() applies from
 -- that data match it exactly, both for a partial byte range (a level-0
--- grid cell's TobiraDim highlight) and a full-line range that starts at a
--- non-zero column (a category header's TobiraGuideHint count, old
+-- grid cell's ScorerDim highlight) and a full-line range that starts at a
+-- non-zero column (a category header's ScorerGuideHint count, old
 -- col_end == -1).
 
 describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', function()
@@ -900,7 +900,7 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
   after_each(teardown)
 
   local function real_extmark(buf, lnum, group)
-    local ns = vim.api.nvim_create_namespace('tobira_progress')
+    local ns = vim.api.nvim_create_namespace('scorer_progress')
     local marks = vim.api.nvim_buf_get_extmarks(buf, ns, { lnum, 0 }, { lnum, -1 }, { details = true })
     for _, m in ipairs(marks) do
       if m[4].hl_group == group then
@@ -912,24 +912,24 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
 
   it('highlights a level-0 grid cell across exactly its byte range, not the whole line (partial range)', function()
     -- logger.reset() (via setup()) leaves usage empty, so every grid item is
-    -- level 0 and gets a TobiraDim cell highlight -- no special seeding needed.
+    -- level 0 and gets a ScorerDim cell highlight -- no special seeding needed.
     local usage = logger.get_all()
     local lines, expected_hls = progress.build(usage)
     local expected
     for _, h in ipairs(expected_hls) do
-      if h.group == 'TobiraDim' then
+      if h.group == 'ScorerDim' then
         expected = h
       end
     end
-    assert.is_not_nil(expected, 'expected at least one TobiraDim grid cell in the pure build output')
+    assert.is_not_nil(expected, 'expected at least one ScorerDim grid cell in the pure build output')
     assert.is_true(expected.ce ~= -1, 'sanity check: this must be a partial (non full-line) range')
 
     progress.open()
     local buf = vim.api.nvim_get_current_buf()
     assert.equals(lines[expected.lnum + 1], vim.api.nvim_buf_get_lines(buf, expected.lnum, expected.lnum + 1, false)[1])
 
-    local mark = real_extmark(buf, expected.lnum, 'TobiraDim')
-    assert.is_not_nil(mark, 'expected a real TobiraDim extmark on the grid row')
+    local mark = real_extmark(buf, expected.lnum, 'ScorerDim')
+    assert.is_not_nil(mark, 'expected a real ScorerDim extmark on the grid row')
     assert.equals(expected.cs, mark[3])
     assert.equals(expected.ce, mark[4].end_col)
     assert.equals(expected.lnum, mark[4].end_row, 'a partial range must stay on its own line')
@@ -940,17 +940,17 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
     local lines, expected_hls = progress.build(usage)
     local expected
     for _, h in ipairs(expected_hls) do
-      if h.group == 'TobiraGuideHint' and h.ce == -1 and h.cs > 0 then
+      if h.group == 'ScorerGuideHint' and h.ce == -1 and h.cs > 0 then
         expected = h
       end
     end
-    assert.is_not_nil(expected, 'expected a full-line TobiraGuideHint range starting mid-line (category count)')
+    assert.is_not_nil(expected, 'expected a full-line ScorerGuideHint range starting mid-line (category count)')
 
     progress.open()
     local buf = vim.api.nvim_get_current_buf()
 
-    local mark = real_extmark(buf, expected.lnum, 'TobiraGuideHint')
-    assert.is_not_nil(mark, 'expected a real TobiraGuideHint extmark on the category header line')
+    local mark = real_extmark(buf, expected.lnum, 'ScorerGuideHint')
+    assert.is_not_nil(mark, 'expected a real ScorerGuideHint extmark on the category header line')
     local details = mark[4]
     assert.equals(expected.cs, mark[3])
     assert.equals(expected.lnum, details.end_row, 'a full-line range must resolve on its own line, not roll onto the next')

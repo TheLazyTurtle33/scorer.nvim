@@ -3,7 +3,7 @@
 -- patterns_insert_differential_spec.lua).
 --
 -- A parallel, independent apparatus to generator.lua (the patterns.lua/seq
--- differential suite) — not a shared one, per lua/tobira/CLAUDE.md's
+-- differential suite) — not a shared one, per lua/scorer/CLAUDE.md's
 -- "Module splitting policy". Uses its own copy of the same Park-Miller LCG
 -- (see generator.lua's header for why this exact algorithm: only `*`/`%`,
 -- so it's byte-for-byte identical across PUC Lua and LuaJIT for a given

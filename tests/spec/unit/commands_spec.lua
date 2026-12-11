@@ -1,6 +1,6 @@
 require('tests.isolate_data')
 
-local commands = require('tobira.commands')
+local commands = require('scorer.commands')
 
 -- The registry is the single source of truth for all teachable commands.
 -- These tests act as a schema guard: a malformed entry fails CI before reaching users.
@@ -43,8 +43,8 @@ end)
 -- Display strings belong in locale files, not in commands.lua.
 -- These tests act as a sync guard: adding a registry entry without locale strings fails CI.
 describe('locale coverage', function()
-  local en = require('tobira.locales.en')
-  local ja = require('tobira.locales.ja')
+  local en = require('scorer.locales.en')
+  local ja = require('scorer.locales.ja')
 
   it('every suggestion in the registry has title / body / example in en.lua', function()
     local sug_loc = en.suggestions or {}
@@ -468,7 +468,7 @@ describe('tracking integrity', function()
     assert.are.same({}, violations, 'single-char commands with track=false: ' .. table.concat(violations, ' '))
   end)
 
-  -- Rule from lua/tobira/CLAUDE.md: any key referenced by another entry's
+  -- Rule from lua/scorer/CLAUDE.md: any key referenced by another entry's
   -- `requires` field must actually be trackable, or its usage count is
   -- structurally stuck at 0 forever and graph.find_best() (which requires
   -- trigger_count > 0) can never surface the dependent entry as a suggestion.

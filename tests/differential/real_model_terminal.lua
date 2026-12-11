@@ -14,7 +14,7 @@
 -- that tests/spec/unit/patterns_terminal_spec.lua never exercises (it always
 -- calls feed_terminal() with an already-canonical string or nil).
 
-local patterns_terminal = require('tobira.core.patterns_terminal')
+local patterns_terminal = require('scorer.core.patterns_terminal')
 
 local M = {}
 

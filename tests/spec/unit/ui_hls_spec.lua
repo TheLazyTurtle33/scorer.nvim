@@ -1,12 +1,12 @@
 require('tests.isolate_data')
 
-local hls = require('tobira.ui.hls')
+local hls = require('scorer.ui.hls')
 
 -- Helper: run fn() with mocked hlexists + notify, restore unconditionally.
 local function with_notify_present(fn)
   local orig_hlexists = vim.fn.hlexists
   vim.fn.hlexists = function(name)
-    if name == 'TobiraGuideBorder' then
+    if name == 'ScorerGuideBorder' then
       return 0
     end
     if name == 'NotifyINFOBorder' then
@@ -22,28 +22,28 @@ local function with_notify_present(fn)
 end
 
 describe('when nvim-notify highlight groups are available', function()
-  it('links TobiraGuideBorder to NotifyINFOBorder', function()
+  it('links ScorerGuideBorder to NotifyINFOBorder', function()
     with_notify_present(function()
       hls.setup()
     end)
-    local hl = vim.api.nvim_get_hl(0, { name = 'TobiraGuideBorder', link = true })
+    local hl = vim.api.nvim_get_hl(0, { name = 'ScorerGuideBorder', link = true })
     assert.equals('NotifyINFOBorder', hl.link)
   end)
 end)
 
 describe('category highlight groups', function()
   local expected = {
-    TobiraSuggestMotion = 'Special',
-    TobiraSuggestEdit = 'Function',
-    TobiraSuggestSearch = 'String',
-    TobiraSuggestWindow = 'Type',
-    TobiraSuggestFold = 'Constant',
-    TobiraSuggestMark = 'Identifier',
-    TobiraSuggestMacro = 'PreProc',
+    ScorerSuggestMotion = 'Special',
+    ScorerSuggestEdit = 'Function',
+    ScorerSuggestSearch = 'String',
+    ScorerSuggestWindow = 'Type',
+    ScorerSuggestFold = 'Constant',
+    ScorerSuggestMark = 'Identifier',
+    ScorerSuggestMacro = 'PreProc',
     -- Ex commands (:g, :norm, ...) are statement-like — the nearest
     -- syntax-group analog to a colon command, matching the "what kind of
     -- thing is this" intuition the other 7 categories already follow.
-    TobiraSuggestEx = 'Statement',
+    ScorerSuggestEx = 'Statement',
   }
 
   it('defines a distinct group linked to a standard syntax group for every category', function()
@@ -55,37 +55,37 @@ describe('category highlight groups', function()
   end)
 end)
 
-describe('TobiraSuggestKey and TobiraCelebrate highlight groups', function()
-  it('defines TobiraSuggestKey', function()
+describe('ScorerSuggestKey and ScorerCelebrate highlight groups', function()
+  it('defines ScorerSuggestKey', function()
     hls.setup()
-    assert.equals(1, vim.fn.hlexists('TobiraSuggestKey'))
+    assert.equals(1, vim.fn.hlexists('ScorerSuggestKey'))
   end)
 
-  it('defines TobiraCelebrate linked to DiagnosticOk', function()
+  it('defines ScorerCelebrate linked to DiagnosticOk', function()
     hls.setup()
-    local hl = vim.api.nvim_get_hl(0, { name = 'TobiraCelebrate', link = true })
+    local hl = vim.api.nvim_get_hl(0, { name = 'ScorerCelebrate', link = true })
     assert.equals('DiagnosticOk', hl.link)
   end)
 end)
 
-describe('TobiraDim and TobiraH1 highlight groups', function()
-  it('links TobiraDim to Comment', function()
+describe('ScorerDim and ScorerH1 highlight groups', function()
+  it('links ScorerDim to Comment', function()
     hls.setup()
-    local hl = vim.api.nvim_get_hl(0, { name = 'TobiraDim', link = true })
+    local hl = vim.api.nvim_get_hl(0, { name = 'ScorerDim', link = true })
     assert.equals('Comment', hl.link)
   end)
 
-  it('links TobiraH1 to Title', function()
+  it('links ScorerH1 to Title', function()
     hls.setup()
-    local hl = vim.api.nvim_get_hl(0, { name = 'TobiraH1', link = true })
+    local hl = vim.api.nvim_get_hl(0, { name = 'ScorerH1', link = true })
     assert.equals('Title', hl.link)
   end)
 end)
 
-describe('TobiraGuideForgotten highlight group', function()
-  it('links to DiagnosticHint, not DiagnosticWarn (already owned by TobiraGuideLearning)', function()
+describe('ScorerGuideForgotten highlight group', function()
+  it('links to DiagnosticHint, not DiagnosticWarn (already owned by ScorerGuideLearning)', function()
     hls.setup()
-    local hl = vim.api.nvim_get_hl(0, { name = 'TobiraGuideForgotten', link = true })
+    local hl = vim.api.nvim_get_hl(0, { name = 'ScorerGuideForgotten', link = true })
     assert.equals('DiagnosticHint', hl.link)
   end)
 end)
@@ -96,13 +96,13 @@ end)
 describe('re-evaluating nvim-notify availability on every hls.setup() call (#126)', function()
   -- hlexists() never reports a group as "gone" again once it has been set for real in
   -- this Neovim instance, so the only way to simulate "this is the very first hls.setup()
-  -- call in a fresh session" is to stub hlexists for TobiraGuideBorder specifically,
+  -- call in a fresh session" is to stub hlexists for ScorerGuideBorder specifically,
   -- the same technique the file's other describe block above already uses for
   -- NotifyINFOBorder. Every other hlexists() lookup passes through to the real function.
   local function first_ever_call(fn)
     local orig_hlexists = vim.fn.hlexists
     vim.fn.hlexists = function(name)
-      if name == 'TobiraGuideBorder' then
+      if name == 'ScorerGuideBorder' then
         return 0
       end
       return orig_hlexists(name)
@@ -134,10 +134,10 @@ describe('re-evaluating nvim-notify availability on every hls.setup() call (#126
   end
 
   local function guide_border_link()
-    return vim.api.nvim_get_hl(0, { name = 'TobiraGuideBorder', link = true }).link
+    return vim.api.nvim_get_hl(0, { name = 'ScorerGuideBorder', link = true }).link
   end
 
-  it('links TobiraGuideBorder to FloatBorder on the first call when nvim-notify is unavailable', function()
+  it('links ScorerGuideBorder to FloatBorder on the first call when nvim-notify is unavailable', function()
     first_ever_call(function()
       notify_unavailable(function()
         hls.setup()
@@ -146,8 +146,8 @@ describe('re-evaluating nvim-notify availability on every hls.setup() call (#126
     assert.equals('FloatBorder', guide_border_link())
   end)
 
-  it('upgrades TobiraGuideBorder to NotifyINFOBorder once nvim-notify becomes available mid-session', function()
-    -- nvim-notify was not yet lazy-loaded on the call above, so TobiraGuideBorder
+  it('upgrades ScorerGuideBorder to NotifyINFOBorder once nvim-notify becomes available mid-session', function()
+    -- nvim-notify was not yet lazy-loaded on the call above, so ScorerGuideBorder
     -- locked onto FloatBorder. It has now finished loading and a later panel opens,
     -- calling setup() again -- this must pick up NotifyINFOBorder, not stay stuck.
     notify_available(function()
@@ -156,7 +156,7 @@ describe('re-evaluating nvim-notify availability on every hls.setup() call (#126
     assert.equals('NotifyINFOBorder', guide_border_link())
   end)
 
-  it('reverts TobiraGuideBorder to FloatBorder if nvim-notify becomes unavailable again', function()
+  it('reverts ScorerGuideBorder to FloatBorder if nvim-notify becomes unavailable again', function()
     -- Less realistic (plugins don't normally unload mid-session) but confirms setup()
     -- performs a clean re-evaluation on every call rather than a one-way upgrade latch.
     notify_unavailable(function()
@@ -175,7 +175,7 @@ describe('M.set_range', function()
   before_each(function()
     buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, { 'hello', '', 'ünï' })
-    ns = vim.api.nvim_create_namespace('tobira_set_range_spec')
+    ns = vim.api.nvim_create_namespace('scorer_set_range_spec')
     calls = {}
     orig = vim.api.nvim_buf_set_extmark
     vim.api.nvim_buf_set_extmark = function(b, n, line, col, opts)
@@ -190,28 +190,28 @@ describe('M.set_range', function()
   end)
 
   it('resolves end_col -1 to the line byte length instead of passing it through', function()
-    hls.set_range(buf, ns, 'TobiraDim', 0, 0, -1)
+    hls.set_range(buf, ns, 'ScorerDim', 0, 0, -1)
     assert.same({ { line = 0, col = 0, end_col = 5 } }, calls)
   end)
 
   it('uses the byte length, not the display width, for a multibyte line', function()
-    hls.set_range(buf, ns, 'TobiraDim', 2, 0, -1)
+    hls.set_range(buf, ns, 'ScorerDim', 2, 0, -1)
     assert.equals(#'ünï', calls[1].end_col)
   end)
 
   it('resolves end_col -1 on an empty line to 0', function()
-    hls.set_range(buf, ns, 'TobiraDim', 1, 0, -1)
+    hls.set_range(buf, ns, 'ScorerDim', 1, 0, -1)
     assert.equals(0, calls[1].end_col)
   end)
 
   it('passes a non-negative end_col through unchanged, even past the line end', function()
-    hls.set_range(buf, ns, 'TobiraDim', 0, 1, 3)
-    hls.set_range(buf, ns, 'TobiraDim', 0, 0, 99)
+    hls.set_range(buf, ns, 'ScorerDim', 0, 1, 3)
+    hls.set_range(buf, ns, 'ScorerDim', 0, 0, 99)
     assert.same({ 3, 99 }, { calls[1].end_col, calls[2].end_col })
   end)
 
   it('highlights through the real end of the line', function()
-    hls.set_range(buf, ns, 'TobiraDim', 0, 0, -1)
+    hls.set_range(buf, ns, 'ScorerDim', 0, 0, -1)
     local marks = vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, { details = true })
     assert.equals(1, #marks)
     assert.equals(5, marks[1][4].end_col)

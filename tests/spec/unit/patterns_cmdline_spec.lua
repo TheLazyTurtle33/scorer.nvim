@@ -1,6 +1,6 @@
 require('tests.isolate_data')
 
-local patterns_cmdline = require('tobira.core.patterns_cmdline')
+local patterns_cmdline = require('scorer.core.patterns_cmdline')
 
 -- patterns_cmdline.tokenize(text): pure function, text -> semantic command
 -- name ('ex:s', 'ex:g', ...) or nil. See docs/adr/0002-ex-command-tokenizer-one-shot-parsing.md.

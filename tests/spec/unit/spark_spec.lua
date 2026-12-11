@@ -1,6 +1,6 @@
 require('tests.isolate_data')
 
-local spark = require('tobira.ui.spark')
+local spark = require('scorer.ui.spark')
 
 describe('when sessions is empty', function()
   it('renders a blank string padded to width', function()

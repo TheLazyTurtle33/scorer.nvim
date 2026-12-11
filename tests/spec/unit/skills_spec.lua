@@ -1,6 +1,6 @@
 require('tests.isolate_data')
 
-local skills = require('tobira.core.skills')
+local skills = require('scorer.core.skills')
 
 -- ── auto-generation from commands.registry ────────────────────────────────────
 
@@ -22,7 +22,7 @@ end)
 
 describe('every non-compound command in commands.registry that has a category', function()
   it('appears in skills.tree', function()
-    local commands = require('tobira.commands')
+    local commands = require('scorer.commands')
     local in_tree = {}
     for _, cat in ipairs(skills.tree) do
       for _, item in ipairs(cat.items) do

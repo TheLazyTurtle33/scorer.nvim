@@ -1,11 +1,11 @@
 require('tests.isolate_data')
 
--- :checkhealth tobira.
+-- :checkhealth scorer.
 -- vim.health (Neovim >= 0.10) is mocked per-test so we can assert exactly
 -- which of start/ok/warn/error fired, without a real :checkhealth buffer.
 
-local logger = require('tobira.core.logger')
-local config = require('tobira.core.config')
+local logger = require('scorer.core.logger')
+local config = require('scorer.core.config')
 
 -- Installs a fake vim.health, runs fn(), restores the real one even on error.
 -- Returns a table of captured calls: { start = {...}, ok = {...}, warn = {...}, error = {...} }.
@@ -51,8 +51,8 @@ local function with_has_mock(overrides, fn)
 end
 
 local function fresh_health()
-  package.loaded['tobira.health'] = nil
-  return require('tobira.health')
+  package.loaded['scorer.health'] = nil
+  return require('scorer.health')
 end
 
 describe('when Neovim is >= 0.10', function()
@@ -62,7 +62,7 @@ describe('when Neovim is >= 0.10', function()
       health.check()
     end)
     assert.equals(1, #calls.start)
-    assert.equals('tobira.nvim', calls.start[1])
+    assert.equals('scorer.nvim', calls.start[1])
     local found = false
     for _, msg in ipairs(calls.ok) do
       if msg:find('Neovim', 1, true) then
@@ -267,7 +267,7 @@ end)
 -- which raised a hit-enter prompt on stock Neovim (#354); they are listed
 -- here instead.
 describe('the keymap override check', function()
-  local integrations = require('tobira.core.integrations')
+  local integrations = require('scorer.core.integrations')
   local orig_keymap
 
   before_each(function()
@@ -300,28 +300,28 @@ describe('the keymap override check', function()
 
   it('reports ok when no suggestible key is remapped', function()
     local calls = check_with_keymaps({})
-    local en = require('tobira.locales.en')
+    local en = require('scorer.locales.en')
     assert.is_not_nil(find(calls.ok, en.health.remaps_none))
     assert.equals(0, #calls.info)
   end)
 
   it('lists a non-equivalent remap as removed from suggestions', function()
     local calls = check_with_keymaps({ n = { { lhs = 's', rhs = '<Plug>(leap)', noremap = 0 } } })
-    local en = require('tobira.locales.en')
+    local en = require('scorer.locales.en')
     assert.same({ string.format(en.health.remap_removed, 's', '<Plug>(leap)') }, calls.info)
   end)
 
   it('lists an equivalent remap as still suggested, never as removed', function()
     local calls =
       check_with_keymaps({ n = { { lhs = '%', rhs = '<Plug>(MatchitNormalForward)', sid = 12, noremap = 0 } } })
-    local en = require('tobira.locales.en')
+    local en = require('scorer.locales.en')
     assert.same({ string.format(en.health.remap_equivalent, '%', '<Plug>(MatchitNormalForward)') }, calls.info)
   end)
 
   it('uses the configured locale', function()
     config.setup({ lang = 'ja' })
     local calls = check_with_keymaps({ n = { { lhs = 's', rhs = '<Plug>(leap)', noremap = 0 } } })
-    local ja = require('tobira.locales.ja')
+    local ja = require('scorer.locales.ja')
     assert.same({ string.format(ja.health.remap_removed, 's', '<Plug>(leap)') }, calls.info)
   end)
 end)
@@ -382,9 +382,9 @@ describe('resolve_api with the legacy require("health") < 0.10 shape', function(
       report_error = function() end,
     }
     local api = health.resolve_api(legacy)
-    api.start('tobira.nvim')
+    api.start('scorer.nvim')
     api.ok('all good')
-    assert.equals('tobira.nvim', called.start)
+    assert.equals('scorer.nvim', called.start)
     assert.equals('all good', called.ok)
   end)
 end)

@@ -55,7 +55,7 @@ must start with:
 require('tests.isolate_data')
 ```
 
-It redirects `stdpath('data')` to a per-process temp dir before `tobira.core.logger`
+It redirects `stdpath('data')` to a per-process temp dir before `scorer.core.logger`
 is required, and hard-fails if the logger was already loaded with the real data dir.
 `tests/minimal_init.lua` requires it too, but a spec cannot rely on that:
 `:PlenaryBustedFile` (and `PlenaryBustedDirectory` without `minimal_init = ...`) runs
@@ -168,7 +168,7 @@ Every spec file under `tests/differential/` (seq, insert, cmdline, terminal)
 reads its seed count the same way:
 
 ```lua
-local SEED_COUNT = tonumber(os.getenv('TOBIRA_DIFFERENTIAL_SEEDS')) or 150
+local SEED_COUNT = tonumber(os.getenv('SCORER_DIFFERENTIAL_SEEDS')) or 150
 ```
 
 `BASE_SEED` is left untouched per file — it anchors the pinned,
@@ -182,9 +182,9 @@ count or seed offset change.
   timeout (~12s for the heaviest file alone, ~15-20s for the whole
   directory) while giving meaningfully more coverage than the old
   `SEED_COUNT = 60`.
-- **Tier 2 — opt-in high-scale run, `TOBIRA_DIFFERENTIAL_SEEDS`.** Set this
+- **Tier 2 — opt-in high-scale run, `SCORER_DIFFERENTIAL_SEEDS`.** Set this
   env var before invoking the same command to run at any scale, e.g.
-  `TOBIRA_DIFFERENTIAL_SEEDS=20000`. This is what the `differential-stress`
+  `SCORER_DIFFERENTIAL_SEEDS=20000`. This is what the `differential-stress`
   job in `.github/workflows/ci.yml` does — it is **not** part of the
   `push`/`pull_request`-triggered gate; it only runs on a nightly `schedule`
   cron and on manual `workflow_dispatch`, with a correspondingly increased
@@ -199,21 +199,21 @@ Run tier 2 locally the same way, e.g. at a smaller multiple to sanity-check
 before trusting the nightly run:
 
 ```bash
-TOBIRA_DIFFERENTIAL_SEEDS=2000 nvim --headless --noplugin -u tests/minimal_init.lua \
+SCORER_DIFFERENTIAL_SEEDS=2000 nvim --headless --noplugin -u tests/minimal_init.lua \
   -c "PlenaryBustedDirectory tests/differential/ {minimal_init = 'tests/minimal_init.lua', sequential = true, timeout = 300000}"
 ```
 
 Raise the `timeout` opt above 150's when running higher seed counts locally
 — plenary's default 50s per-file timeout only comfortably covers tier 1.
 
-#### Ceiling on `TOBIRA_DIFFERENTIAL_SEEDS`: seed-offset band collisions (#346)
+#### Ceiling on `SCORER_DIFFERENTIAL_SEEDS`: seed-offset band collisions (#346)
 
 Several spec files under `tests/differential/` don't use a single seed loop — they run more
 than one, each with its own additive offset off `BASE_SEED` (e.g.
 `patterns_seq_differential_spec.lua` uses `BASE_SEED+i`, `+100000+i`, `+200000+i`,
 `+300000+i`), to keep each loop's generator state independent of the others. A loop that
 runs `SEED_COUNT` times starting at `offset` covers the seed range `[offset+1,
-offset+SEED_COUNT]` — so if `TOBIRA_DIFFERENTIAL_SEEDS` is ever raised enough that
+offset+SEED_COUNT]` — so if `SCORER_DIFFERENTIAL_SEEDS` is ever raised enough that
 `SEED_COUNT` exceeds the gap between two of a file's own offsets, one band's range grows
 into the next band's territory and both loops start silently re-running (part of) the same
 seeds instead of covering new ones. This would NOT show up as a test failure — just reduced
@@ -225,7 +225,7 @@ after computing `SEED_COUNT`, which raises a real Lua `error()` (not a silent cl
 `SEED_COUNT` would make its own bands collide. The threshold is per file, derived from that
 file's own offsets, not a single hardcoded number:
 
-| File | Bands (offsets) | Fails at `TOBIRA_DIFFERENTIAL_SEEDS >=` |
+| File | Bands (offsets) | Fails at `SCORER_DIFFERENTIAL_SEEDS >=` |
 |---|---|---|
 | `patterns_seq_differential_spec.lua` | 0, 100000, 200000, 300000 | 100001 |
 | `patterns_insert_differential_spec.lua` | 0, 100000 | 100001 |
@@ -233,7 +233,7 @@ file's own offsets, not a single hardcoded number:
 | `patterns_terminal_differential_spec.lua` | 0 (single band) | never (nothing to collide with) |
 
 Both the committed default (150) and the nightly stress job's value (20000, see above) are
-far under every threshold. If you're about to raise `TOBIRA_DIFFERENTIAL_SEEDS` past 100000
+far under every threshold. If you're about to raise `SCORER_DIFFERENTIAL_SEEDS` past 100000
 for a manual `workflow_dispatch` run, either widen the affected file's offsets first or run
 a smaller value — do not remove or weaken this guard to make a large run pass.
 `assert_no_band_collision`'s own logic is unit-tested with fake seed counts in
@@ -276,7 +276,7 @@ nvim --headless --noplugin -u tests/minimal_init.lua \
 ```
 
 Same `COVERAGE=1` prohibition, same committed-default-vs-opt-in-high-scale
-tiering (`TOBIRA_DIFFERENTIAL_SEEDS`), and same `BASE_SEED`-is-never-touched
+tiering (`SCORER_DIFFERENTIAL_SEEDS`), and same `BASE_SEED`-is-never-touched
 rule as the seq suite above apply here too — see "Two scaling tiers" above.
 
 ## Smoke test for `track = true` commands
@@ -412,9 +412,9 @@ end)
 -- ✅ pcall ensures cleanup runs even if the test throws
 local function with_float_spy(fn)
   local called = false
-  package.loaded['tobira.ui.float'] = { show = function() called = true end }
+  package.loaded['scorer.ui.float'] = { show = function() called = true end }
   local ok, err = pcall(fn)
-  package.loaded['tobira.ui.float'] = nil
+  package.loaded['scorer.ui.float'] = nil
   assert.is_true(ok, err)
   return called
 end

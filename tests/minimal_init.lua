@@ -4,7 +4,7 @@
 -- to a per-process temp dir so the suite never touches the developer's real
 -- usage.json. Must install after plenary
 -- is located (under the real data dir) but before any spec requires
--- tobira.core.logger (which captures data_dir at require time).
+-- scorer.core.logger (which captures data_dir at require time).
 -- see docs/adr/0092-test-stdpath-data-redirect-ordering.md for why
 
 -- Enable luacov coverage tracking when COVERAGE=1 is set.
@@ -46,7 +46,7 @@ if os.getenv('COVERAGE') == '1' then
       end,
     })
   else
-    io.stderr:write('[tobira-ci] luacov not loaded: ' .. tostring(runner) .. '\n')
+    io.stderr:write('[scorer-ci] luacov not loaded: ' .. tostring(runner) .. '\n')
   end
 end
 

@@ -3,7 +3,7 @@
 --
 -- This is a parallel, independent apparatus to reference_model.lua (the
 -- patterns.lua/seq differential suite) — NOT a shared one. See
--- lua/tobira/CLAUDE.md's "Module splitting policy": patterns_insert.lua
+-- lua/scorer/CLAUDE.md's "Module splitting policy": patterns_insert.lua
 -- shares no state with patterns.lua's seq, so this model shares no state
 -- (and no file) with reference_model.lua either.
 --

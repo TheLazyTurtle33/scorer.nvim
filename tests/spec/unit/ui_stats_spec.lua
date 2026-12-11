@@ -1,11 +1,11 @@
 require('tests.isolate_data')
 
--- Pure render tests for the :TobiraStats UI.
+-- Pure render tests for the :ScorerStats UI.
 -- ui/stats.lua must expose M.render(usage) as a pure function returning
 -- { title = string, body = string } so the layout can be asserted without
 -- touching vim.notify.
 
-local stats = require('tobira.ui.stats')
+local stats = require('scorer.ui.stats')
 
 local function entry(count)
   return { count = count, sessions = {}, shown = 0, suppressed = false, pinned = false }
@@ -274,7 +274,7 @@ end)
 -- Regression test -- see docs/adr/0030-keymap-override-exclusion-contract.md.
 
 describe('when a "Try these next" candidate has been remapped by the user', function()
-  local integrations = require('tobira.core.integrations')
+  local integrations = require('scorer.core.integrations')
 
   local function fake_keymap(entries)
     return function(_mode)
@@ -315,7 +315,7 @@ end)
 
 describe('section order', function()
   it('renders "Try these next" before "Mastery" when a gap exists', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local r = stats.render({ f = entry(200) })
     local try_pos = r.body:find(loc.stats.try_next, 1, true)
     local mastery_pos = r.body:find(loc.stats.mastery, 1, true)
@@ -325,7 +325,7 @@ describe('section order', function()
   end)
 
   it('renders "Mastery" before "Top commands"', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local r = stats.render({ cw = entry(50) })
     local mastery_pos = r.body:find(loc.stats.mastery, 1, true)
     local top_pos = r.body:find(loc.stats.top_commands, 1, true)
@@ -344,19 +344,19 @@ describe('section order', function()
   end)
 end)
 
--- ── TobiraH1 section headings ─────────────────────────────────────────────────
+-- ── ScorerH1 section headings ─────────────────────────────────────────────────
 
 describe('section heading highlights', function()
-  it('applies TobiraH1 to the Mastery, Top commands, and Try these next headings', function()
+  it('applies ScorerH1 to the Mastery, Top commands, and Try these next headings', function()
     local r = stats.render({ f = entry(200), cw = entry(50) })
     local lines = lines_of(r)
     local h1_lnums = {}
     for _, h in ipairs(r.hls) do
-      if h.group == 'TobiraH1' then
+      if h.group == 'ScorerH1' then
         h1_lnums[h.lnum] = true
       end
     end
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     local headings = { loc.stats.try_next, loc.stats.mastery, loc.stats.top_commands }
     for _, heading in ipairs(headings) do
       local found = false
@@ -365,7 +365,7 @@ describe('section heading highlights', function()
           found = true
         end
       end
-      assert.is_true(found, 'expected TobiraH1 on the "' .. heading .. '" heading line')
+      assert.is_true(found, 'expected ScorerH1 on the "' .. heading .. '" heading line')
     end
   end)
 end)
@@ -373,7 +373,7 @@ end)
 -- ── footer summary ───────────────────────────────────────────────────────────
 
 describe('the footer summary line', function()
-  it('is styled with TobiraDim', function()
+  it('is styled with ScorerDim', function()
     local r = stats.render({ cw = entry(50) })
     local lines = lines_of(r)
     local summary_lnum = nil
@@ -385,11 +385,11 @@ describe('the footer summary line', function()
     assert.is_not_nil(summary_lnum)
     local found = false
     for _, h in ipairs(r.hls) do
-      if h.lnum == summary_lnum and h.group == 'TobiraDim' then
+      if h.lnum == summary_lnum and h.group == 'ScorerDim' then
         found = true
       end
     end
-    assert.is_true(found, 'expected TobiraDim on the footer summary line')
+    assert.is_true(found, 'expected ScorerDim on the footer summary line')
   end)
 
   it('uses comma-formatted keystrokes and the discovered ratio', function()
@@ -407,14 +407,14 @@ describe('when the stats window is open', function()
   end)
 
   it('pins the keybindings to the window footer with accent-coloured keys', function()
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     stats.open()
     local cfg = vim.api.nvim_win_get_config(vim.fn.win_getid())
     assert.is_table(cfg.footer)
     local footer, accent_keys = '', {}
     for _, chunk in ipairs(cfg.footer) do
       footer = footer .. chunk[1]
-      if chunk[2] == 'TobiraGuideKey' then
+      if chunk[2] == 'ScorerGuideKey' then
         accent_keys[chunk[1]] = true
       end
     end
@@ -427,7 +427,7 @@ describe('when the stats window is open', function()
 
   it('pressing g closes stats and opens guide', function()
     local called = false
-    package.loaded['tobira.ui.guide'] = {
+    package.loaded['scorer.ui.guide'] = {
       open = function()
         called = true
       end,
@@ -437,7 +437,7 @@ describe('when the stats window is open', function()
       vim.fn.feedkeys('g', 'xt')
       vim.api.nvim_feedkeys('', 'x', false)
     end)
-    package.loaded['tobira.ui.guide'] = nil
+    package.loaded['scorer.ui.guide'] = nil
     assert.is_true(ok, err)
     assert.is_true(called)
     assert.is_false(stats.is_open())
@@ -445,7 +445,7 @@ describe('when the stats window is open', function()
 
   it('pressing p closes stats and opens progress', function()
     local called = false
-    package.loaded['tobira.ui.progress'] = {
+    package.loaded['scorer.ui.progress'] = {
       open = function()
         called = true
       end,
@@ -455,7 +455,7 @@ describe('when the stats window is open', function()
       vim.fn.feedkeys('p', 'xt')
       vim.api.nvim_feedkeys('', 'x', false)
     end)
-    package.loaded['tobira.ui.progress'] = nil
+    package.loaded['scorer.ui.progress'] = nil
     assert.is_true(ok, err)
     assert.is_true(called)
     assert.is_false(stats.is_open())
@@ -510,7 +510,7 @@ end)
 -- header highlights landed on the row under the header, and the footer
 -- highlight could land past the buffer's last line and be silently dropped.
 describe('highlight placement in the open stats window (#214)', function()
-  local logger = require('tobira.core.logger')
+  local logger = require('scorer.core.logger')
 
   before_each(function()
     logger.reset()
@@ -535,15 +535,15 @@ describe('highlight placement in the open stats window (#214)', function()
     local rendered = stats.render(usage)
 
     -- Sanity: this seed produces every section the bug affected.
-    local loc = require('tobira.i18n').load()
+    local loc = require('scorer.i18n').load()
     assert.is_not_nil(rendered.body:find(loc.stats.try_next, 1, true), 'expected a Try these next section')
     assert.is_not_nil(rendered.body:find(loc.stats.mastery, 1, true), 'expected a Mastery section')
     assert.is_not_nil(rendered.body:find(loc.stats.top_commands, 1, true), 'expected a Top commands section')
-    assert.is_true(#rendered.hls >= 4, 'expected the 3 TobiraH1 headers plus the footer highlight')
+    assert.is_true(#rendered.hls >= 4, 'expected the 3 ScorerH1 headers plus the footer highlight')
 
     stats.open()
     local buf = vim.api.nvim_win_get_buf(vim.fn.win_getid())
-    local ns = vim.api.nvim_create_namespace('tobira_stats')
+    local ns = vim.api.nvim_create_namespace('scorer_stats')
 
     for _, h in ipairs(rendered.hls) do
       local marks = vim.api.nvim_buf_get_extmarks(buf, ns, { h.lnum, 0 }, { h.lnum, -1 }, { details = true })
@@ -565,11 +565,11 @@ describe('highlight placement in the open stats window (#214)', function()
     local rendered = stats.render(usage)
     local footer_hl
     for _, h in ipairs(rendered.hls) do
-      if h.group == 'TobiraDim' then
+      if h.group == 'ScorerDim' then
         footer_hl = h
       end
     end
-    assert.is_not_nil(footer_hl, 'expected a TobiraDim footer highlight in the pure render output')
+    assert.is_not_nil(footer_hl, 'expected a ScorerDim footer highlight in the pure render output')
 
     stats.open()
     local buf = vim.api.nvim_win_get_buf(vim.fn.win_getid())
@@ -577,16 +577,16 @@ describe('highlight placement in the open stats window (#214)', function()
     -- The row it belongs to must actually exist in the buffer.
     assert.is_not_nil(buf_lines[footer_hl.lnum + 1], 'expected the footer row to exist in the buffer')
 
-    local ns = vim.api.nvim_create_namespace('tobira_stats')
+    local ns = vim.api.nvim_create_namespace('scorer_stats')
     local marks =
       vim.api.nvim_buf_get_extmarks(buf, ns, { footer_hl.lnum, 0 }, { footer_hl.lnum, -1 }, { details = true })
     local found = false
     for _, m in ipairs(marks) do
-      if m[4].hl_group == 'TobiraDim' then
+      if m[4].hl_group == 'ScorerDim' then
         found = true
       end
     end
-    assert.is_true(found, 'expected the footer TobiraDim highlight to actually apply, not be silently dropped')
+    assert.is_true(found, 'expected the footer ScorerDim highlight to actually apply, not be silently dropped')
   end)
 end)
 
@@ -609,7 +609,7 @@ end)
 -- Targets hl.lnum directly -- see the "highlight placement in the open
 -- window" describe block above for the off-by-one row bug this guards against.
 describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', function()
-  local logger = require('tobira.core.logger')
+  local logger = require('scorer.core.logger')
 
   before_each(function()
     logger.reset()
@@ -628,11 +628,11 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
     local rendered = stats.render(usage)
     local expected
     for _, h in ipairs(rendered.hls) do
-      if h.group == 'TobiraH1' then
+      if h.group == 'ScorerH1' then
         expected = h
       end
     end
-    assert.is_not_nil(expected, 'expected a TobiraH1 header range in the pure render output')
+    assert.is_not_nil(expected, 'expected a ScorerH1 header range in the pure render output')
     assert.equals(-1, expected.ce, 'sanity check: this must be the legacy col_end == -1 case')
 
     stats.open()
@@ -641,15 +641,15 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
     local buf_lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
     assert.is_not_nil(buf_lines[target_lnum + 1], 'expected the targeted row to exist in the buffer')
 
-    local ns = vim.api.nvim_create_namespace('tobira_stats')
+    local ns = vim.api.nvim_create_namespace('scorer_stats')
     local marks = vim.api.nvim_buf_get_extmarks(buf, ns, { target_lnum, 0 }, { target_lnum, -1 }, { details = true })
     local mark
     for _, m in ipairs(marks) do
-      if m[4].hl_group == 'TobiraH1' then
+      if m[4].hl_group == 'ScorerH1' then
         mark = m
       end
     end
-    assert.is_not_nil(mark, 'expected a real TobiraH1 extmark on the targeted row')
+    assert.is_not_nil(mark, 'expected a real ScorerH1 extmark on the targeted row')
     local details = mark[4]
     assert.equals(target_lnum, details.end_row, 'a full-line range must resolve on its own line, not roll onto the next')
     assert.equals(#buf_lines[target_lnum + 1], details.end_col, 'must reach the real end of the line, not column 0')

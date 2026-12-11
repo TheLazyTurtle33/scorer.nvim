@@ -190,7 +190,7 @@ function M.new_state()
     -- (register-mark-bracket-prefix-consumers). Modeled as their own fields
     -- (not folded into the ctrl_w/z/r `pending` group) because real
     -- patterns.lua keeps them as fully independent booleans too — see
-    -- lua/tobira/CLAUDE.md's "patterns.lua — state machine" ordering rule.
+    -- lua/scorer/CLAUDE.md's "patterns.lua — state machine" ordering rule.
     pending_register = false, -- '"' or '@'
     pending_clipboard_yank = false, -- '"+' immediately followed by 'y'
     clipboard_yank_tail = false,
@@ -624,7 +624,7 @@ function M.step(state, key, ctx)
   -- ordering rule as ]/[ and the ctrl_w/z/r group above — a register or
   -- mark name that happens to collide with another prefix's own trigger
   -- character must be consumed here first. See docs/adr/0023
-  -- (register-mark-bracket-prefix-consumers) and lua/tobira/CLAUDE.md's
+  -- (register-mark-bracket-prefix-consumers) and lua/scorer/CLAUDE.md's
   -- "patterns.lua — state machine" section.
   if state.pending_register then
     state.pending_register = false

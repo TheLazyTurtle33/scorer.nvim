@@ -3,7 +3,7 @@
 -- that way still cannot reach the real data dir.
 require('tests.isolate_data')
 
-local logger = require('tobira.core.logger')
+local logger = require('scorer.core.logger')
 
 describe('a spec launched without tests/minimal_init.lua', function()
   it('removes and rewrites usage.json the way logger specs do', function()

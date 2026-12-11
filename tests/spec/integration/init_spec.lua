@@ -1,13 +1,13 @@
 require('tests.isolate_data')
 
-local tobira = require('tobira')
-local logger = require('tobira.core.logger')
-local suggest = require('tobira.core.suggest')
-local float = require('tobira.ui.float')
+local scorer = require('scorer')
+local logger = require('scorer.core.logger')
+local suggest = require('scorer.core.suggest')
+local float = require('scorer.ui.float')
 
 -- Test-local disk cleanup, mirroring logger_spec.lua's helper of the same
 -- name. logger.reset() deliberately does no I/O (see tests/CLAUDE.md).
-local _data_file = vim.fn.stdpath('data') .. '/tobira/usage.json'
+local _data_file = vim.fn.stdpath('data') .. '/scorer/usage.json'
 local function wipe_disk()
   pcall(os.remove, _data_file)
 end
@@ -28,11 +28,11 @@ local function capture_defer(fn)
   return captured
 end
 
--- tobira.setup() guards itself with a module-local `_initialized` flag, so
+-- scorer.setup() guards itself with a module-local `_initialized` flag, so
 -- only the very first call in this spec file's process actually runs the
 -- wiring body — every later call is a no-op early return. All assertions
 -- about what setup() wires up must therefore hang off this one real call.
-describe('tobira.setup', function()
+describe('scorer.setup', function()
   it('wires up logger, suggest, and the first-run guide, then is idempotent on repeat calls', function()
     wipe_disk()
     logger.reset()
@@ -52,7 +52,7 @@ describe('tobira.setup', function()
     local deferred
     local ok0, err0 = pcall(function()
       deferred = capture_defer(function()
-        tobira.setup({})
+        scorer.setup({})
       end)
     end)
     vim.notify = orig_notify
@@ -63,7 +63,7 @@ describe('tobira.setup', function()
       return n.level == vim.log.levels.WARN
     end, notified)
     assert.same({
-      { msg = require('tobira.locales.en').notifications.usage_corrupt:format(moved[1]), level = vim.log.levels.WARN },
+      { msg = require('scorer.locales.en').notifications.usage_corrupt:format(moved[1]), level = vim.log.levels.WARN },
     }, warnings)
     os.remove(moved[1])
 
@@ -94,9 +94,9 @@ describe('tobira.setup', function()
 
     -- integrations.setup() populates the override cache and registers
     -- its own VimEnter/SourcePost augroup.
-    local integrations = require('tobira.core.integrations')
+    local integrations = require('scorer.core.integrations')
     assert.is_table(integrations.get_overrides())
-    local autocmds = vim.api.nvim_get_autocmds({ group = 'tobira_integrations' })
+    local autocmds = vim.api.nvim_get_autocmds({ group = 'scorer_integrations' })
     assert.is_true(#autocmds > 0)
 
     -- First run: guide wasn't seen yet, so setup() marks it seen and
@@ -106,19 +106,19 @@ describe('tobira.setup', function()
     assert.equals(300, deferred[1].delay)
     local ok3, err3 = pcall(deferred[1].fn)
     assert.is_true(ok3, err3)
-    require('tobira.ui.guide').close()
+    require('scorer.ui.guide').close()
 
     -- A second call must be a no-op (the module-local _initialized guard):
     -- confirm it doesn't re-open the guide or throw, without re-wiring.
-    local ok4, err4 = pcall(tobira.setup, {})
+    local ok4, err4 = pcall(scorer.setup, {})
     assert.is_true(ok4, err4)
   end)
 end)
 
-describe('when the user runs :TobiraReset', function()
+describe('when the user runs :ScorerReset', function()
   local notified, confirm_answer, confirm_calls
   local orig_notify, orig_confirm
-  local str = require('tobira.locales.en').notifications
+  local str = require('scorer.locales.en').notifications
 
   before_each(function()
     wipe_disk()
@@ -151,7 +151,7 @@ describe('when the user runs :TobiraReset', function()
 
   it('asks for confirmation and erases the data when confirmed', function()
     confirm_answer = 1
-    tobira.reset(false)
+    scorer.reset(false)
     assert.equals(1, confirm_calls)
     assert.same({}, logger.get_all())
     assert.is_false(disk_has_j())
@@ -160,7 +160,7 @@ describe('when the user runs :TobiraReset', function()
 
   it('keeps the data when the user declines', function()
     confirm_answer = 2
-    tobira.reset(false)
+    scorer.reset(false)
     assert.equals(1, logger.get('j').shown)
     assert.is_true(disk_has_j())
     assert.same({ str.reset_cancelled }, notified)
@@ -168,20 +168,20 @@ describe('when the user runs :TobiraReset', function()
 
   it('keeps the data when the prompt is dismissed with <Esc>', function()
     confirm_answer = 0
-    tobira.reset(false)
+    scorer.reset(false)
     assert.is_true(disk_has_j())
   end)
 
-  it('skips the confirmation with :TobiraReset!', function()
-    tobira.reset(true)
+  it('skips the confirmation with :ScorerReset!', function()
+    scorer.reset(true)
     assert.equals(0, confirm_calls)
     assert.is_false(disk_has_j())
     assert.same({ str.reset }, notified)
   end)
 
-  it('is wired to the :TobiraReset command', function()
-    vim.cmd('runtime plugin/tobira.lua')
-    vim.cmd('TobiraReset!')
+  it('is wired to the :ScorerReset command', function()
+    vim.cmd('runtime plugin/scorer.lua')
+    vim.cmd('ScorerReset!')
     assert.is_false(disk_has_j())
     assert.equals(0, confirm_calls)
   end)

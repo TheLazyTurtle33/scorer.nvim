@@ -8,7 +8,7 @@ require('tests.isolate_data')
 -- in insert mode, feeding it a canonical key name ('<BS>', '<Left>', '<Right>',
 -- '<Esc>') or nil for an ordinary typed character.
 
-local patterns_insert = require('tobira.core.patterns_insert')
+local patterns_insert = require('scorer.core.patterns_insert')
 
 local function iseq()
   return patterns_insert.new_insert_seq()

@@ -20,11 +20,11 @@ end
 -- redirect below can no longer reach it.
 function M.assert_isolated(logger, real)
   if M.is_inside(logger.data_dir(), real) then
-    error('tobira tests: logger was loaded with the real data dir ' .. real .. "; require('tests.isolate_data') first")
+    error('scorer tests: logger was loaded with the real data dir ' .. real .. "; require('tests.isolate_data') first")
   end
 end
 
-local loaded_logger = package.loaded['tobira.core.logger']
+local loaded_logger = package.loaded['scorer.core.logger']
 if loaded_logger then
   M.assert_isolated(loaded_logger, real_data)
 end

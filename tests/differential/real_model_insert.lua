@@ -43,8 +43,8 @@
 --     differ from their default, and line is always 1 (no cursor-line-
 --     dependent pattern is in scope for either differential suite).
 
-local patterns = require('tobira.core.patterns')
-local patterns_insert = require('tobira.core.patterns_insert')
+local patterns = require('scorer.core.patterns')
+local patterns_insert = require('scorer.core.patterns_insert')
 
 local M = {}
 

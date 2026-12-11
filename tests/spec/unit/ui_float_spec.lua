@@ -1,8 +1,8 @@
 require('tests.isolate_data')
 
-local float = require('tobira.ui.float')
-local logger = require('tobira.core.logger')
-local config = require('tobira.core.config')
+local float = require('scorer.ui.float')
+local logger = require('scorer.core.logger')
+local config = require('scorer.core.config')
 
 local function suggestion(cmd, extra)
   local sug = { cmd = cmd }
@@ -49,7 +49,7 @@ local function get_open_buf()
   return nil
 end
 
-local _data_file = vim.fn.stdpath('data') .. '/tobira/usage.json'
+local _data_file = vim.fn.stdpath('data') .. '/scorer/usage.json'
 local function wipe_disk()
   pcall(os.remove, _data_file)
 end
@@ -340,7 +340,7 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
   after_each(teardown)
 
   local function full_line_extmark(buf, lnum)
-    local ns = vim.api.nvim_create_namespace('tobira_float')
+    local ns = vim.api.nvim_create_namespace('scorer_float')
     local marks = vim.api.nvim_buf_get_extmarks(buf, ns, { lnum, 0 }, { lnum, -1 }, { details = true })
     return marks[1]
   end
@@ -361,7 +361,7 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
     local mark = full_line_extmark(buf, reason_lnum)
     assert.is_not_nil(mark, 'expected an extmark on the reason line')
     local details = mark[4]
-    assert.equals('TobiraSuggestReason', details.hl_group)
+    assert.equals('ScorerSuggestReason', details.hl_group)
     assert.equals(reason_lnum, details.end_row)
     assert.equals(#lines[reason_lnum + 1], details.end_col)
   end)
@@ -376,7 +376,7 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
     local mark = full_line_extmark(buf, hint_lnum)
     assert.is_not_nil(mark, 'expected an extmark on the footer hint line')
     local details = mark[4]
-    assert.equals('TobiraGuideHint', details.hl_group)
+    assert.equals('ScorerGuideHint', details.hl_group)
     assert.equals(hint_lnum, details.end_row)
     assert.equals(#lines[hint_lnum + 1], details.end_col)
   end)
@@ -390,7 +390,7 @@ describe('extmark rendering after the nvim_buf_add_highlight migration (#151)', 
     local mark = full_line_extmark(buf, 1)
     assert.is_not_nil(mark, 'expected an extmark on the celebrate line')
     local details = mark[4]
-    assert.equals('TobiraCelebrate', details.hl_group)
+    assert.equals('ScorerCelebrate', details.hl_group)
     assert.equals(1, details.end_row)
     assert.equals(#lines[2], details.end_col)
   end)
@@ -407,7 +407,7 @@ describe('the mute hint', function()
     local lines = get_open_buf_lines()
     local found = false
     for _, line in ipairs(lines) do
-      if line:find('TobiraProgress', 1, true) then
+      if line:find('ScorerProgress', 1, true) then
         found = true
       end
     end
@@ -419,7 +419,7 @@ describe('the mute hint', function()
     local lines = get_open_buf_lines()
     local found = false
     for _, line in ipairs(lines) do
-      if line:find('TobiraProgress', 1, true) and line:find('close', 1, true) then
+      if line:find('ScorerProgress', 1, true) and line:find('close', 1, true) then
         found = true
       end
     end
@@ -433,20 +433,20 @@ describe('when the suggestion has a category', function()
   before_each(setup)
   after_each(teardown)
 
-  it('colors the border with the matching TobiraSuggest* highlight group', function()
+  it('colors the border with the matching ScorerSuggest* highlight group', function()
     float.show(suggestion(';', { category = 'motion' }), true)
     local win = vim.fn.win_getid()
     local cfg = vim.api.nvim_win_get_config(win)
     local border_hl = cfg.border[1][2]
-    assert.equals('TobiraSuggestMotion', border_hl)
+    assert.equals('ScorerSuggestMotion', border_hl)
   end)
 
-  it('colors the border with TobiraSuggestEx for the ex category (#57)', function()
+  it('colors the border with ScorerSuggestEx for the ex category (#57)', function()
     float.show(suggestion(';', { category = 'ex' }), true)
     local win = vim.fn.win_getid()
     local cfg = vim.api.nvim_win_get_config(win)
     local border_hl = cfg.border[1][2]
-    assert.equals('TobiraSuggestEx', border_hl)
+    assert.equals('ScorerSuggestEx', border_hl)
   end)
 end)
 
@@ -660,7 +660,7 @@ describe('when :vsplit duplicates the focused float into a second window (#268)'
     assert.equals(0, #vim.fn.win_findbuf(buf), 'expected no window to still show the scratch buffer')
   end)
 
-  it('leaves exactly the windows that existed before :Tobira was invoked', function()
+  it('leaves exactly the windows that existed before :Scorer was invoked', function()
     local before_wins = #vim.api.nvim_list_wins()
 
     local captured = capture_defer(function()
@@ -672,7 +672,7 @@ describe('when :vsplit duplicates the focused float into a second window (#268)'
     assert.equals(before_wins, #vim.api.nvim_list_wins(), 'expected :vsplit + close to leave no stray real window behind')
   end)
 
-  it('returns focus to the window the user was in before :Tobira was invoked', function()
+  it('returns focus to the window the user was in before :Scorer was invoked', function()
     local original_win = vim.api.nvim_get_current_win()
 
     local captured = capture_defer(function()

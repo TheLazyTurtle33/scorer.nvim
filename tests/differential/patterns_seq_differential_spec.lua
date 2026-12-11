@@ -165,12 +165,12 @@ end
 -- A fixed seed range keeps this suite fully deterministic — required for a
 -- test asserting zero UNEXPLAINED divergences to be a stable CI gate rather
 -- than a flaky one.
-local SEED_COUNT = tonumber(os.getenv('TOBIRA_DIFFERENTIAL_SEEDS')) or 150
+local SEED_COUNT = tonumber(os.getenv('SCORER_DIFFERENTIAL_SEEDS')) or 150
 local BASE_SEED = 20260810
 
 -- This file uses 4 seed-offset bands below (BASE_SEED+i, +100000+i, +200000+i, +300000+i)
 -- to keep each loop's generator state independent of the others. Fails loudly, rather than
--- silently losing coverage, if TOBIRA_DIFFERENTIAL_SEEDS is ever raised enough to make two
+-- silently losing coverage, if SCORER_DIFFERENTIAL_SEEDS is ever raised enough to make two
 -- of them overlap — see tests/differential/seed_bands.lua and issue #346.
 seed_bands.assert_no_band_collision(SEED_COUNT, { 0, 100000, 200000, 300000 })
 

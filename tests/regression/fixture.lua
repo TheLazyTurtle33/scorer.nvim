@@ -12,11 +12,11 @@
 -- so this file can be required from a plain Lua unit-test context.
 --
 -- Deliberately NOT a static committed JSON blob: it reads
--- tobira.commands.registry directly, so the fixture automatically grows/
+-- scorer.commands.registry directly, so the fixture automatically grows/
 -- shrinks as the real command registry changes -- nothing here hardcodes a
 -- command name that could drift out of sync with commands.lua.
 
-local commands = require('tobira.commands')
+local commands = require('scorer.commands')
 
 local M = {}
 
@@ -255,7 +255,7 @@ local function pick_profile(rng)
 end
 
 -- Generates a realistic-scale usage.json-shaped table covering every command
--- currently in tobira.commands.registry.
+-- currently in scorer.commands.registry.
 --
 -- seed: integer. Same seed always produces the same fixture.
 -- overrides: optional table of cmd -> profile-name-string | explicit

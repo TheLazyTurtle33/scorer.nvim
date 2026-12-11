@@ -1,6 +1,6 @@
 require('tests.isolate_data')
 
-local graph = require('tobira.core.graph')
+local graph = require('scorer.core.graph')
 
 -- Helper: build usage data with given session history.
 -- sessions is a list of per-session counts (oldest first, newest last).
@@ -429,14 +429,14 @@ describe('every suggestion in the graph', function()
   end)
 
   it('carries the same category as its commands.lua entry', function()
-    local commands = require('tobira.commands')
+    local commands = require('scorer.commands')
     for key, sug in pairs(graph.suggestions) do
       assert.equals(commands.registry[key].category, sug.category, key .. ': category mismatch')
     end
   end)
 
   it('carries the ex_command flag from its commands.lua entry (#57)', function()
-    local commands = require('tobira.commands')
+    local commands = require('scorer.commands')
     for key, sug in pairs(graph.suggestions) do
       assert.equals(commands.registry[key].ex_command == true, sug.ex_command == true, key .. ': ex_command mismatch')
     end
@@ -574,7 +574,7 @@ end)
 -- ── guide_commands ────────────────────────────────────────────────────────────
 
 describe('when building the list of commands to show in the guide', function()
-  local commands = require('tobira.commands')
+  local commands = require('scorer.commands')
 
   local function mastered()
     return { count = 100, sessions = {} }
@@ -732,7 +732,7 @@ describe("when a category has no beginner-level commands of its own (#292)", fun
     for _, cmd in ipairs(result.ex or {}) do
       assert.not_equals(
         'advanced',
-        require('tobira.commands').registry[cmd].level,
+        require('scorer.commands').registry[cmd].level,
         cmd .. ": ex's advanced commands should not show yet, its own intermediate command is still unmastered"
       )
     end
@@ -743,7 +743,7 @@ describe("when a category has no beginner-level commands of its own (#292)", fun
     local result = graph.guide_commands(usage)
     local found_advanced = false
     for _, cmd in ipairs(result.ex or {}) do
-      if require('tobira.commands').registry[cmd].level == 'advanced' then
+      if require('scorer.commands').registry[cmd].level == 'advanced' then
         found_advanced = true
       end
     end
@@ -756,7 +756,7 @@ end)
 describe('when summarizing how many commands are never tried, tried, familiar, or mastered', function()
   it('counts every non-compound command as never when usage is empty', function()
     local dist = graph.knowledge_dist({})
-    local commands = require('tobira.commands')
+    local commands = require('scorer.commands')
     local total_non_compound = 0
     for _, entry in pairs(commands.registry) do
       if not entry.compound then
@@ -826,7 +826,7 @@ describe('when a command is used heavily but a more efficient follow-up command 
 
   it('returns at most limit results when limit is specified', function()
     local usage = {}
-    local commands = require('tobira.commands')
+    local commands = require('scorer.commands')
     for cmd, entry in pairs(commands.registry) do
       if not entry.compound and entry.requires then
         usage[entry.requires] = { count = 500, sessions = {} }
@@ -854,8 +854,8 @@ describe('efficiency_gaps top-N diversity (#291)', function()
   it('interleaves distinct triggers in the limited top-N instead of one trigger filling every slot', function()
     -- A fake registry, swapped in for the duration of this test, so the
     -- scenario doesn't depend on the real registry's current fan-out shape.
-    local original = package.loaded['tobira.commands']
-    package.loaded['tobira.commands'] = {
+    local original = package.loaded['scorer.commands']
+    package.loaded['scorer.commands'] = {
       registry = {
         c1 = { requires = 'j', category = 'motion', level = 'beginner' },
         c2 = { requires = 'j', category = 'motion', level = 'beginner' },
@@ -873,7 +873,7 @@ describe('efficiency_gaps top-N diversity (#291)', function()
       q = { count = 50, sessions = {} },
     }
     local gaps = graph.efficiency_gaps(usage, 5)
-    package.loaded['tobira.commands'] = original
+    package.loaded['scorer.commands'] = original
 
     local distinct_parents = {}
     for _, g in ipairs(gaps) do
@@ -887,8 +887,8 @@ describe('efficiency_gaps top-N diversity (#291)', function()
   end)
 
   it('still returns results ordered by ratio descending after diversifying', function()
-    local original = package.loaded['tobira.commands']
-    package.loaded['tobira.commands'] = {
+    local original = package.loaded['scorer.commands']
+    package.loaded['scorer.commands'] = {
       registry = {
         c1 = { requires = 'j', category = 'motion', level = 'beginner' },
         c2 = { requires = 'j', category = 'motion', level = 'beginner' },
@@ -903,7 +903,7 @@ describe('efficiency_gaps top-N diversity (#291)', function()
       gg = { count = 50, sessions = {} },
     }
     local gaps = graph.efficiency_gaps(usage, 5)
-    package.loaded['tobira.commands'] = original
+    package.loaded['scorer.commands'] = original
 
     for i = 2, #gaps do
       assert.is_true(gaps[i - 1].ratio >= gaps[i].ratio, 'diversified top-N should still be ratio-sorted for display')

@@ -4,7 +4,7 @@ require('tests.isolate_data')
 -- insert-mode state machine — see issue #329/#327 for the technique and
 -- rationale (mirrors #316's patterns.lua/seq suite, but is a fully parallel
 -- apparatus with no shared state or files — patterns_insert.lua shares no
--- state with patterns.lua's seq, per lua/tobira/CLAUDE.md's "Module
+-- state with patterns.lua's seq, per lua/scorer/CLAUDE.md's "Module
 -- splitting policy").
 --
 -- Generates randomized-but-realistic keystroke-action sequences
@@ -164,12 +164,12 @@ end
 -- A fixed seed range keeps this suite fully deterministic — required for a
 -- test asserting zero UNEXPLAINED divergences to be a stable CI gate rather
 -- than a flaky one.
-local SEED_COUNT = tonumber(os.getenv('TOBIRA_DIFFERENTIAL_SEEDS')) or 150
+local SEED_COUNT = tonumber(os.getenv('SCORER_DIFFERENTIAL_SEEDS')) or 150
 local BASE_SEED = 20260814
 
 -- This file uses 2 seed-offset bands below (BASE_SEED+i, +100000+i) to keep each loop's
 -- generator state independent of the other. Fails loudly, rather than silently losing
--- coverage, if TOBIRA_DIFFERENTIAL_SEEDS is ever raised enough to make them overlap — see
+-- coverage, if SCORER_DIFFERENTIAL_SEEDS is ever raised enough to make them overlap — see
 -- tests/differential/seed_bands.lua and issue #346.
 seed_bands.assert_no_band_collision(SEED_COUNT, { 0, 100000 })
 
